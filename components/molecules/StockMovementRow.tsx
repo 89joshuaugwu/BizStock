@@ -4,7 +4,8 @@ import { formatNaira } from "@/lib/format";
 import type { StockMovement } from "@/types/movement";
 
 export function StockMovementRow({ movement }: { movement: StockMovement }) {
-  const isPurchase = movement.type === "purchase";
+  const isPurchase = (movement.delta ?? (movement.type === "sale" ? -1 : 1)) > 0;
+  const label = movement.type === "opening" ? "Opening stock" : movement.type === "adjustment" ? "Adjustment: " + (movement.reason ?? "Stock correction") : isPurchase ? "Stock in" : "Stock out";
   const date = movement.createdAt?.toDate ? movement.createdAt.toDate() : null;
 
   return (
@@ -19,7 +20,7 @@ export function StockMovementRow({ movement }: { movement: StockMovement }) {
           {movement.productName ?? movement.productId}
         </p>
         <p className="text-xs text-text-secondary">
-          {isPurchase ? "Stock in" : "Stock out"} · {date ? format(date, "d MMM yyyy, h:mm a") : "—"}
+          {label} · {date ? format(date, "d MMM yyyy, h:mm a") : "—"}
         </p>
       </div>
       <div className="text-right">

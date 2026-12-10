@@ -1,3 +1,7 @@
+# Supervisor inventory corrections
+
+See [SUPERVISOR_CORRECTIONS.md](SUPERVISOR_CORRECTIONS.md) for the revised transaction design, deployment guidance and testing status. The baseline notes below may describe the original implementation.
+
 # BizStock
 
 Multi-tenant inventory management for small businesses — products, stock levels, purchases, sales, and reports in one mobile-friendly dashboard. One deployment serves many independent client businesses, each fully isolated and each with its own branding (logo + brand color).

@@ -2,6 +2,7 @@
 
 import type { Product } from "@/types/product";
 import type { Sale } from "@/types/sale";
+import { historicalProfit } from "@/lib/profit-core";
 
 export interface StockValuation {
   totalCostValue: number;
@@ -20,32 +21,8 @@ export function computeStockValuation(products: Product[]): StockValuation {
   );
 }
 
-export interface ProfitSummary {
-  revenue: number;
-  cost: number;
-  profit: number;
-  marginPct: number;
-}
-
-/** Profit needs each sale line's cost basis — we look up the product's
- * CURRENT cost price as a reasonable approximation, since BizStock (like
- * the CONTEXT.md reference apps) doesn't do FIFO/weighted-average cost
- * lot tracking. This is called out in REPORTS.md for transparency. */
-export function computeProfitSummary(sales: Sale[], productsById: Map<string, Product>): ProfitSummary {
-  let revenue = 0;
-  let cost = 0;
-
-  for (const sale of sales) {
-    for (const item of sale.items) {
-      revenue += item.lineTotal;
-      const product = productsById.get(item.productId);
-      cost += (product?.costPrice ?? 0) * item.qty;
-    }
-  }
-
-  const profit = revenue - cost;
-  const marginPct = revenue > 0 ? (profit / revenue) * 100 : 0;
-  return { revenue, cost, profit, marginPct };
+export function computeProfitSummary(sales: Sale[]) {
+  return historicalProfit(sales);
 }
 
 export interface BestSellerRow {

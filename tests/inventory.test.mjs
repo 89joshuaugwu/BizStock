@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { checkout, purchase, createProduct, adjustInventory, archiveProduct, editProduct } from "../lib/inventory-core.ts";
+import { historicalProfit } from "../lib/profit-core.ts";
+const owner={uid:"ownerA",role:"owner",businessId:"a",displayName:"Owner",email:"owner@example.test"};
+const staff={...owner,uid:"staffA",role:"staff"};
+const seed={name:"Rice",sku:"R",category:"Food",supplier:"Vendor",costPrice:100,sellingPrice:150,reorderThreshold:2,imageUrl:null,stock:10,businessId:"a"};
+function store(initial={}) {
+  let data=new Map(Object.entries(initial)), count=0, queue=Promise.resolve();
+  return {now:()=>new Date(0),newRef:collection=>({collection,id:"id"+ ++count}),get:(col,id)=>data.get(col+"/"+id),list:col=>[...data].filter(([k])=>k.startsWith(col+"/")).map(([,v])=>v),
+    transaction(fn){const work=queue.then(async()=>{const copy=structuredClone(data);let writing=false;const key=r=>r.collection+"/"+r.id;
+      const result=await fn({read:async r=>{assert.equal(writing,false);return copy.get(key(r));},create:(r,v)=>{writing=true;assert.equal(copy.has(key(r)),false);copy.set(key(r),v);},update:(r,v)=>{writing=true;assert.ok(copy.has(key(r)));copy.set(key(r),{...copy.get(key(r)),...v});}});data=copy;return result;});queue=work.catch(()=>{});return work;}
+  };
+}
+const sale=(s,items,requestId="s1",actor=staff)=>checkout(s,actor,{items,requestId});
+test("multi-item checkout commits all stock, sale and movement records",async()=>{const s=store({"products/a":seed,"products/b":{...seed,stock:2}});const r=await sale(s,[{productId:"a",qty:3},{productId:"b",qty:1}]);assert.equal(r.total,600);assert.equal(s.get("products","a").stock,7);assert.equal(s.get("products","b").stock,1);assert.equal(s.list("sales").length,1);assert.equal(s.list("stockMovements").length,2);});
+test("failed multi-item checkout leaves every record unchanged",async()=>{const s=store({"products/a":seed,"products/b":{...seed,stock:1}});await assert.rejects(sale(s,[{productId:"a",qty:3},{productId:"b",qty:2}]),{status:409});assert.equal(s.get("products","a").stock,10);assert.equal(s.get("products","b").stock,1);assert.equal(s.list("sales").length,0);assert.equal(s.list("stockMovements").length,0);});
+test("two requests for last unit result in one committed sale in serialised transaction model",async()=>{const s=store({"products/a":{...seed,stock:1}});const result=await Promise.allSettled([sale(s,[{productId:"a",qty:1}],"one"),sale(s,[{productId:"a",qty:1}],"two")]);assert.equal(result.filter(r=>r.status==="fulfilled").length,1);assert.equal(s.get("products","a").stock,0);assert.equal(s.list("sales").length,1);});
+test("duplicate cart quantities aggregated and validated",async()=>{const s=store({"products/a":seed});await assert.rejects(sale(s,[{productId:"a",qty:6},{productId:"a",qty:5}]),{status:409});assert.equal(s.get("products","a").stock,10);});
+test("cross-tenant request rejected",async()=>{const s=store({"products/a":{...seed,businessId:"b"}});await assert.rejects(sale(s,[{productId:"a",qty:1}]),{status:404});assert.equal(s.get("products","a").stock,10);});
+test("fractional quantities rejected",async()=>{const s=store({"products/a":seed});await assert.rejects(sale(s,[{productId:"a",qty:1.5}]),{status:400});});
+test("duplicate request returns same sale without deducting twice",async()=>{const s=store({"products/a":seed});const a=await sale(s,[{productId:"a",qty:2}]);const b=await sale(s,[{productId:"a",qty:2}]);assert.equal(a.saleId,b.saleId);assert.equal(s.get("products","a").stock,8);});
+test("staff cannot purchase or adjust stock",async()=>{const s=store({"products/a":seed});await assert.rejects(purchase(s,staff,{productId:"a",quantity:2,costPrice:120,supplier:"Vendor",requestId:"p"}),{status:403});await assert.rejects(adjustInventory(s,staff,{productId:"a",direction:"in",quantity:1,reason:"count",requestId:"a"}),{status:403});});
+test("opening stock creates audit record; edit cannot change stock",async()=>{const s=store();const r=await createProduct(s,owner,{...seed,requestId:"p"});assert.equal(s.get("products",r.productId).stock,10);assert.equal(s.list("stockMovements")[0].type,"opening");await assert.rejects(editProduct(s,owner,{...seed,productId:r.productId}),{status:400});});
+test("purchase and sale preserve historical gross profit",async()=>{const s=store({"products/a":seed});await sale(s,[{productId:"a",qty:3}],"first");await purchase(s,owner,{productId:"a",quantity:5,costPrice:120,supplier:"Vendor",requestId:"p"});await sale(s,[{productId:"a",qty:2}],"second");assert.equal(s.get("products","a").stock,10);const profit=historicalProfit(s.list("sales"));assert.equal(profit.revenue,750);assert.equal(profit.cost,540);assert.equal(profit.profit,210);assert.equal(profit.marginPct,28);});
+test("stock adjustment records reason and blocks negative stock",async()=>{const s=store({"products/a":seed});await adjustInventory(s,owner,{productId:"a",direction:"out",quantity:2,reason:"Damaged",requestId:"a"});assert.equal(s.get("products","a").stock,8);assert.equal(s.list("stockMovements")[0].reason,"Damaged");await assert.rejects(adjustInventory(s,owner,{productId:"a",direction:"out",quantity:9,reason:"Count",requestId:"b"}),{status:409});});
+test("archive requires zero stock",async()=>{const s=store({"products/a":seed,"products/b":{...seed,stock:0}});await assert.rejects(archiveProduct(s,owner,{productId:"a"}),{status:409});await archiveProduct(s,owner,{productId:"b"});assert.equal(s.get("products","b").archived,true);});
+test("legacy cost is unavailable, not zero",()=>{const r=historicalProfit([{items:[{qty:2,lineTotal:300}]}]);assert.equal(r.profit,null);assert.equal(r.missingCostLines,1);});

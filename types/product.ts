@@ -9,6 +9,7 @@ export interface Product {
   costPrice: number;
   sellingPrice: number;
   stock: number;
+  archived?: boolean;
   reorderThreshold: number;
   supplier: string;
   imageUrl: string | null;

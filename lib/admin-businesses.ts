@@ -245,6 +245,7 @@ export async function deleteBusinessCascade(businessId: string): Promise<DeleteB
     deleteQueryBatched(db, db.collection("stockMovements").where("businessId", "==", businessId)),
   ]);
 
+  await deleteQueryBatched(db, db.collection("inventoryRequests").where("businessId", "==", businessId));
   await db.collection("business").doc(businessId).delete();
 
   return {

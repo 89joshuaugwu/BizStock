@@ -76,7 +76,7 @@ export default function DashboardHomePage() {
           tone={stats.outOfStock > 0 ? "error" : "default"}
           icon={PackageX}
         />
-        <StatCard label="Today's sales" value={formatNaira(stats.todayTotal)} hint={`${stats.todayCount} sale${stats.todayCount !== 1 ? "s" : ""}`} />
+        <StatCard label="Today (recent sales)" value={formatNaira(stats.todayTotal)} hint={`${stats.todayCount} sale${stats.todayCount !== 1 ? "s" : ""}`} />
       </div>
 
       <div className="mt-6 flex flex-wrap gap-3">

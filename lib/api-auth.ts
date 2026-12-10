@@ -42,7 +42,10 @@ export async function requireUser(request: NextRequest): Promise<AppUser & { uid
   }
 
   const appUser = userDoc.data() as AppUser;
-  if (!appUser.active) {
+  if (appUser.role !== "owner" && appUser.role !== "staff") {
+    throw new ApiAuthError("Invalid account role.", 403);
+  }
+  if (appUser.active !== true) {
     throw new ApiAuthError("This account has been deactivated.", 403);
   }
 

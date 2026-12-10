@@ -9,7 +9,8 @@ import {
   where,
   type Unsubscribe,
 } from "firebase/firestore";
-import { db, auth } from "@/lib/firebase";
+import { db } from "@/lib/firebase";
+import { inventoryRequest } from "@/lib/inventory-client";
 import type { Purchase, RecordPurchaseRequest } from "@/types/purchase";
 
 /** Owner-only per Firestore rules, scoped to the caller's own business. */
@@ -33,20 +34,5 @@ export function onPurchasesSnapshot(
  * update in the same transaction as the purchase/movement record, and
  * businessId is derived server-side from the caller's own session. */
 export async function recordPurchase(request: RecordPurchaseRequest): Promise<{ purchaseId: string }> {
-  const idToken = await auth.currentUser?.getIdToken();
-  if (!idToken) throw new Error("You must be logged in to record a purchase.");
-
-  const res = await fetch("/api/purchases/record", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
-    body: JSON.stringify(request),
-  });
-
-  const data = await res.json();
-
-  if (!res.ok || !data.ok) {
-    throw new Error(data.error ?? "Failed to record purchase.");
-  }
-
-  return { purchaseId: data.purchaseId };
+  return inventoryRequest<{purchaseId:string}>("/api/purchases/record", "POST", request, true);
 }

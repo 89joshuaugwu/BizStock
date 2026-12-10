@@ -59,11 +59,10 @@ export function ReportsDashboard() {
     };
   }, [businessId]);
 
-  const productsById = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const rangedSales = useMemo(() => filterSalesByRange(sales, range), [sales, range]);
 
   const valuation = useMemo(() => computeStockValuation(products), [products]);
-  const profit = useMemo(() => computeProfitSummary(rangedSales, productsById), [rangedSales, productsById]);
+  const profit = useMemo(() => computeProfitSummary(rangedSales), [rangedSales]);
   const bestSellers = useMemo(() => computeBestSellers(rangedSales), [rangedSales]);
 
   if (loading) return <FullPageSpinner />;
@@ -73,7 +72,7 @@ export function ReportsDashboard() {
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-text-primary">Reports</h1>
-          <p className="mt-1 text-sm text-text-secondary">Profit and best sellers reflect the selected period.</p>
+          <p className="mt-1 text-sm text-text-secondary">Gross profit and best sellers reflect the selected period (up to 500 recent sales). Sale-time costs are preserved; stock valuation uses the latest configured cost. Operating expenses and taxes are excluded.</p>
         </div>
         <Select
           value={range}
@@ -100,11 +99,11 @@ export function ReportsDashboard() {
         <Card>
           <div className="flex items-center gap-2 text-text-secondary">
             <TrendingUp className="h-4 w-4" />
-            <span className="text-sm">Profit ({RANGE_OPTIONS.find((r) => r.value === range)?.label.toLowerCase()})</span>
+            <span className="text-sm">Gross profit ({RANGE_OPTIONS.find((r) => r.value === range)?.label.toLowerCase()})</span>
           </div>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-success">{formatNaira(profit.profit)}</p>
+          <p className="mt-2 text-2xl font-bold tabular-nums text-success">{profit.profit === null ? "Unavailable" : formatNaira(profit.profit)}</p>
           <p className="mt-1 text-xs text-text-secondary">
-            {profit.marginPct.toFixed(1)}% margin on {formatNaira(profit.revenue)} revenue
+            {profit.marginPct === null ? profit.missingCostLines + " legacy or invalid sale line(s) lack reliable cost snapshots." : profit.marginPct.toFixed(1) + "% gross margin on " + formatNaira(profit.revenue) + " revenue"}
           </p>
         </Card>
 

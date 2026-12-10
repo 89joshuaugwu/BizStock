@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { ProductForm } from "@/components/organisms/ProductForm";
+import { StockAdjustmentForm } from "@/components/organisms/StockAdjustmentForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { StockMovementRow } from "@/components/molecules/StockMovementRow";
 import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
@@ -62,7 +63,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           {isOwner ? (
-            <ProductForm product={product} />
+            <><ProductForm product={product} /><StockAdjustmentForm product={product} /></>
           ) : (
             <ReadOnlyProductDetails product={product} />
           )}

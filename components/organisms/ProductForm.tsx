@@ -73,7 +73,7 @@ export function ProductForm({ product }: ProductFormProps) {
 
     const costPrice = Number(form.costPrice);
     const sellingPrice = Number(form.sellingPrice);
-    const stock = Number(form.stock);
+    const stock = isEdit ? 0 : Number(form.stock);
     const reorderThreshold = Number(form.reorderThreshold);
 
     if (!form.name.trim() || !form.sku.trim() || !form.category.trim() || !form.supplier.trim()) {
@@ -85,6 +85,9 @@ export function ProductForm({ product }: ProductFormProps) {
       return;
     }
 
+    if (!Number.isSafeInteger(stock) || !Number.isSafeInteger(reorderThreshold)) {
+      toast.error("Stock and threshold must be whole numbers."); return;
+    }
     if (!isEdit && !businessId) {
       toast.error("Still loading your business — try again in a moment.");
       return;
@@ -96,7 +99,6 @@ export function ProductForm({ product }: ProductFormProps) {
       category: form.category.trim(),
       costPrice,
       sellingPrice,
-      stock,
       reorderThreshold,
       supplier: form.supplier.trim(),
       imageUrl,
@@ -111,20 +113,20 @@ export function ProductForm({ product }: ProductFormProps) {
         await updateProduct(product.id, commonFields);
         toast.success("Product updated.");
       } else {
-        const input: ProductInput = { ...commonFields, businessId: businessId as string };
+        const input: ProductInput = { ...commonFields, stock, businessId: businessId as string };
         await createProduct(input);
         toast.success("Product added.");
       }
       router.push("/dashboard/products");
-    } catch {
-      toast.error("Failed to save product. Please try again.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to save product. Please try again.");
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-2xl space-y-5">
+    <form onSubmit={handleSubmit} className="max-w-2xl space-y-6 rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-7"><div className="border-b border-border pb-4"><p className="text-xs font-semibold uppercase tracking-wider text-violet">Product catalogue</p><h2 className="mt-2 text-lg font-semibold">{isEdit ? "Product details" : "New product"}</h2><p className="mt-1 text-sm text-text-secondary">{isEdit ? "Edit catalogue information. Record stock changes separately." : "Enter the product information and opening quantity."}</p></div>
       <div>
         <label className="mb-1.5 block text-sm font-medium text-text-primary">Product photo (optional)</label>
         <div className="flex items-center gap-4">
@@ -187,15 +189,11 @@ export function ProductForm({ product }: ProductFormProps) {
           value={form.sellingPrice}
           onChange={(e) => set("sellingPrice", e.target.value)}
         />
-        <Input
-          label={isEdit ? "Stock quantity" : "Initial stock"}
-          type="number"
-          min={0}
-          required
-          value={form.stock}
-          onChange={(e) => set("stock", e.target.value)}
-          hint={isEdit ? "Adjust here for corrections — sales and purchases update this automatically." : undefined}
-        />
+        {product ? (
+          <Input label="Current stock" disabled value={product.stock} hint="Use the separate stock adjustment form to record a correction." />
+        ) : (
+          <Input label="Initial stock" type="number" min={0} step={1} required value={form.stock} onChange={(e) => set("stock", e.target.value)} />
+        )}
         <Input
           label="Reorder threshold"
           type="number"

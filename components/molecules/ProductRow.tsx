@@ -41,7 +41,7 @@ export function ProductRowDesktop({ product, canEdit, onDelete }: ProductRowProp
             </Link>
             <button
               onClick={() => onDelete?.(product)}
-              aria-label={`Delete ${product.name}`}
+              aria-label={`Archive ${product.name}`}
               className="rounded-lg p-2 text-text-secondary hover:bg-error-50 hover:text-error"
             >
               <Trash2 className="h-4 w-4" />
@@ -87,7 +87,7 @@ export function ProductRowMobile({ product, canEdit, onDelete }: ProductRowProps
             onClick={() => onDelete?.(product)}
             className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-error/20 bg-error-50 text-sm font-medium text-error"
           >
-            <Trash2 className="h-4 w-4" /> Delete
+            <Trash2 className="h-4 w-4" /> Archive
           </button>
         </div>
       )}

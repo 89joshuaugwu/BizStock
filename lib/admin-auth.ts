@@ -22,7 +22,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  */
 
 const COOKIE_NAME = "bizstock_admin_session";
-const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
+const SESSION_MAX_AGE_SECONDS = 60 * 60; // 1 hour
 
 function getSessionSecret(): string {
   const secret = process.env.ADMIN_SESSION_SECRET;
@@ -51,7 +51,7 @@ export function verifyAdminPassword(candidate: string): boolean {
 }
 
 function sign(payload: string): string {
-  return createHmac("sha256", getSessionSecret()).update(payload).digest("hex");
+  return createHmac("sha256", getSessionSecret()).update(payload + ":" + getAdminPassword()).digest("hex");
 }
 
 /** Creates a signed, self-contained session token: `${expiresAt}.${signature}`.
@@ -65,7 +65,9 @@ export function createAdminSessionToken(): string {
 
 export function verifyAdminSessionToken(token: string | undefined | null): boolean {
   if (!token) return false;
-  const [payload, signature] = token.split(".");
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  const [payload, signature] = parts;
   if (!payload || !signature) return false;
 
   let expectedSignature: string;

@@ -5,6 +5,8 @@ export interface SaleLineItem {
   name: string;
   qty: number;
   unitPrice: number;
+  /** Sale-time unit cost; absent on legacy records. */
+  unitCost?: number;
   lineTotal: number;
 }
 

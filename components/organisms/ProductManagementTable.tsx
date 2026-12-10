@@ -45,10 +45,10 @@ export function ProductManagementTable({ products, loading, canEdit }: ProductMa
     setDeleting(true);
     try {
       await deleteProduct(toDelete.id);
-      toast.success(`${toDelete.name} deleted.`);
+      toast.success(`${toDelete.name} archived.`);
       setToDelete(null);
-    } catch {
-      toast.error("Failed to delete product. Please try again.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to archive product.");
     } finally {
       setDeleting(false);
     }
@@ -123,17 +123,17 @@ export function ProductManagementTable({ products, loading, canEdit }: ProductMa
         </>
       )}
 
-      <Modal open={!!toDelete} onClose={() => setToDelete(null)} title="Delete product?">
+      <Modal open={!!toDelete} onClose={() => setToDelete(null)} title="Archive product?">
         <p className="text-sm text-text-secondary">
-          This permanently removes <span className="font-medium text-text-primary">{toDelete?.name}</span> from
-          your product list. Past sales and purchase records referencing it are not affected.
+          This hides <span className="font-medium text-text-primary">{toDelete?.name}</span> from
+          your active product list. Stock must be zero; historical sales, purchases and movements remain.
         </p>
         <div className="mt-5 flex gap-2">
           <Button variant="secondary" fullWidth onClick={() => setToDelete(null)} disabled={deleting}>
             Cancel
           </Button>
           <Button variant="danger" fullWidth onClick={handleConfirmDelete} loading={deleting}>
-            Delete
+            Archive
           </Button>
         </div>
       </Modal>
