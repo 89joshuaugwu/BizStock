@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, PackageX, PlusCircle, ShoppingCart, Truck } from "lucide-react";
+import { AlertTriangle, Package, PackageX, PlusCircle, ShoppingCart, Truck, ArrowRight } from "lucide-react";
 import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
 import { StockMovementRow } from "@/components/molecules/StockMovementRow";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -55,15 +55,15 @@ export default function DashboardHomePage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">
+      <div className="mb-7 rounded-2xl border border-violet/10 bg-[linear-gradient(115deg,var(--color-violet-50),white_75%)] p-5 sm:p-7"><p className="mb-2 text-xs font-semibold uppercase tracking-widest text-violet">Business overview</p>
+        <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
           Welcome back{appUser?.displayName ? `, ${appUser.displayName.split(" ")[0]}` : ""}
         </h1>
-        <p className="mt-1 text-sm text-text-secondary">Here&apos;s what&apos;s happening in your shop today.</p>
+        <p className="mt-1 text-sm text-text-secondary">Here&apos;s what&apos;s happening in your shop today. Track your stock and daily activity in one place.</p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <StatCard label="Total products" value={formatNumber(stats.totalProducts)} />
+        <StatCard label="Total products" value={formatNumber(stats.totalProducts)} icon={Package} hint="Active catalogue" />
         <StatCard
           label="Low stock"
           value={formatNumber(stats.lowStock)}
@@ -76,7 +76,7 @@ export default function DashboardHomePage() {
           tone={stats.outOfStock > 0 ? "error" : "default"}
           icon={PackageX}
         />
-        <StatCard label="Today (recent sales)" value={formatNaira(stats.todayTotal)} hint={`${stats.todayCount} sale${stats.todayCount !== 1 ? "s" : ""}`} />
+        <StatCard icon={ShoppingCart} label="Today (recent sales)" value={formatNaira(stats.todayTotal)} hint={stats.todayCount + " of the 8 most recent sales"} />
       </div>
 
       <div className="mt-6 flex flex-wrap gap-3">
@@ -104,7 +104,7 @@ export default function DashboardHomePage() {
         )}
       </div>
 
-      <Card className="mt-6">
+      <div className="mt-6 grid gap-4 xl:grid-cols-[1fr_340px]"><Card>
         <CardHeader>
           <CardTitle>Recent activity</CardTitle>
         </CardHeader>
@@ -132,7 +132,7 @@ export default function DashboardHomePage() {
             ))}
           </div>
         )}
-      </Card>
+      </Card><Card className="h-fit"><CardHeader><CardTitle>Stock attention</CardTitle><span className="rounded-full bg-violet-50 px-2 py-1 text-xs font-medium text-violet">{stats.lowStock + stats.outOfStock} items</span></CardHeader>{products.filter(p=>getStockStatus(p)!=="in-stock").length === 0 ? <p className="py-6 text-sm text-text-secondary">No low-stock items in your catalogue.</p> : <div className="divide-y divide-border">{products.filter(p=>getStockStatus(p)!=="in-stock").slice(0,5).map(p=><Link href={"/dashboard/products/"+p.id} key={p.id} className="flex items-center justify-between gap-2 py-3 text-sm hover:text-violet"><span className="min-w-0 truncate font-medium">{p.name}</span><span className={p.stock===0?"shrink-0 text-error":"shrink-0 text-warning"}>{p.stock} left</span></Link>)}</div>}<Link href="/dashboard/products" className="mt-4 flex items-center gap-2 text-sm font-semibold text-violet hover:underline">View products <ArrowRight className="h-4 w-4"/></Link></Card></div>
     </div>
   );
 }
@@ -159,10 +159,10 @@ function StatCard({
   return (
     <Card>
       <div className="flex items-center justify-between">
-        <span className="text-sm text-text-secondary">{label}</span>
-        {Icon && <Icon className={`h-4 w-4 ${toneClasses}`} />}
+        <span className="text-sm font-medium text-text-secondary">{label}</span>
+        {Icon && <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-50"><Icon className={"h-4 w-4 " + (tone==="default"?"text-violet":toneClasses)}/></div>}
       </div>
-      <p className={`mt-2 text-2xl font-bold tabular-nums ${toneClasses}`}>{value}</p>
+      <p className={`mt-3 break-words text-2xl font-bold tracking-tight tabular-nums ${toneClasses}`}>{value}</p>
       {hint && <p className="mt-1 text-xs text-text-secondary">{hint}</p>}
     </Card>
   );

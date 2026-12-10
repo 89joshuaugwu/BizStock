@@ -18,7 +18,7 @@ export function ProductRowDesktop({ product, canEdit, onDelete }: ProductRowProp
   return (
     <tr className="border-b border-border last:border-0 hover:bg-slate-50/60">
       <td className="px-4 py-3">
-        <Link href={`/dashboard/products/${product.id}`} className="font-medium text-text-primary hover:text-violet">
+        <Link href={`/dashboard/products/${product.id}`} className="font-semibold text-text-primary hover:text-violet">
           {product.name}
         </Link>
       </td>
@@ -57,7 +57,7 @@ export function ProductRowMobile({ product, canEdit, onDelete }: ProductRowProps
   const status = getStockStatus(product);
 
   return (
-    <div className="rounded-xl border border-border bg-white p-4">
+    <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
       <div className="mb-2 flex items-start justify-between gap-2">
         <div>
           <Link href={`/dashboard/products/${product.id}`} className="font-semibold text-text-primary">

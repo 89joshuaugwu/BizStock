@@ -57,8 +57,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   const mobileMore = items.slice(MOBILE_TAB_COUNT);
 
   function isActive(href: string) {
-    if (href === "/dashboard") return pathname === "/dashboard";
-    return pathname === href || pathname.startsWith(`${href}/`);
+    const match = items.filter(item => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"))).sort((a,b)=>b.href.length-a.href.length)[0];
+    return match?.href === href;
   }
 
   async function handleLogout() {
@@ -85,19 +85,19 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen bg-bg" style={brandStyle}>
       {/* Top bar */}
-      <header className="sticky top-0 z-20 border-b border-border bg-white">
-        <div className="flex h-16 items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-8">
-            <Link href="/dashboard">
+      <header className="sticky top-0 z-20 border-b border-border bg-white/95 backdrop-blur">
+        <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-5">
+            <Link href="/dashboard" className="max-w-[180px] truncate sm:max-w-[280px]">
               <Logo size={28} logoUrl={business?.logoUrl} wordmarkText={business?.name} />
             </Link>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <AlertBell />
             <div className="relative">
               <button
-                onClick={() => setUserMenuOpen((o) => !o)}
+                onClick={() => setUserMenuOpen((o) => !o)} aria-label="Account menu" aria-expanded={userMenuOpen}
                 className="flex h-11 items-center gap-2 rounded-lg px-2 hover:bg-slate-100"
               >
                 <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-dark">
@@ -130,16 +130,17 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex">
         {/* Desktop sidebar */}
-        <aside className="sticky top-16 hidden h-[calc(100vh-4rem)] w-60 shrink-0 border-r border-border bg-white p-3 lg:block">
-          <nav className="space-y-1">
+        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto border-r border-border bg-white p-4 lg:block"><p className="mb-4 px-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.17em] text-text-secondary">Workspace</p>
+          <nav aria-label="Workspace navigation" className="space-y-1.5">
             {items.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
                 className={cn(
-                  "flex h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors",
+                  "flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
                   isActive(item.href)
-                    ? "bg-violet-50 text-violet"
+                    ? "bg-violet-50 font-semibold text-violet shadow-[inset_3px_0_0_var(--color-violet)]"
                     : "text-text-secondary hover:bg-slate-100 hover:text-text-primary"
                 )}
               >
@@ -151,19 +152,20 @@ export function AppShell({ children }: { children: ReactNode }) {
         </aside>
 
         {/* Page content */}
-        <main className="min-w-0 flex-1 px-4 py-6 pb-24 sm:px-6 lg:pb-6">{children}</main>
+        <main className="min-w-0 flex-1 px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:py-8"><div className="mx-auto w-full max-w-[1440px]">{children}</div></main>
       </div>
 
       {/* Mobile bottom tab bar */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white lg:hidden">
+      <nav aria-label="Mobile workspace navigation" className="bizstock-mobile-nav fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white shadow-[0_-6px_20px_rgba(15,23,42,0.06)] lg:hidden">
         <div className="grid" style={{ gridTemplateColumns: `repeat(${mobileMore.length ? MOBILE_TAB_COUNT + 1 : mobileTabs.length}, 1fr)` }}>
           {mobileTabs.map((item) => (
             <Link
               key={item.href}
               href={item.href}
+              aria-current={isActive(item.href) ? "page" : undefined}
               className={cn(
-                "flex min-h-12 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium",
-                isActive(item.href) ? "text-violet" : "text-text-secondary"
+                "flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-center text-[10px] font-semibold",
+                isActive(item.href) ? "bg-violet-50 text-violet" : "text-text-secondary"
               )}
             >
               <item.icon className="h-5 w-5" />
@@ -173,7 +175,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           {mobileMore.length > 0 && (
             <button
               onClick={() => setMoreOpen(true)}
-              className="flex min-h-12 flex-col items-center justify-center gap-0.5 py-2 text-[11px] font-medium text-text-secondary"
+              aria-expanded={moreOpen} className="flex min-h-16 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold text-text-secondary"
             >
               <MoreHorizontal className="h-5 w-5" />
               More

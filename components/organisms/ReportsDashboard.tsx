@@ -71,7 +71,7 @@ export function ReportsDashboard() {
     <div>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-text-primary">Reports</h1>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-violet">Business insights</p><h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">Reports</h1>
           <p className="mt-1 text-sm text-text-secondary">Gross profit and best sellers reflect the selected period (up to 500 recent sales). Sale-time costs are preserved; stock valuation uses the latest configured cost. Operating expenses and taxes are excluded.</p>
         </div>
         <Select
@@ -145,7 +145,7 @@ export function ReportsDashboard() {
                   }}
                   contentStyle={{ borderRadius: 8, borderColor: "#E2E8F0", fontSize: 13 }}
                 />
-                <Bar dataKey="unitsSold" fill="#7C3AED" radius={[0, 4, 4, 0]} />
+                <Bar dataKey="unitsSold" fill="var(--color-violet)" radius={[0, 4, 4, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

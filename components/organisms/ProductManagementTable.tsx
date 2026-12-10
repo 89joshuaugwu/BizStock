@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { ProductRowDesktop, ProductRowMobile } from "@/components/molecules/ProductRow";
 import { deleteProduct } from "@/lib/products";
-import type { Product } from "@/types/product";
+import { getStockStatus, type Product, type StockStatus } from "@/types/product";
 
 interface ProductManagementTableProps {
   products: Product[];
@@ -21,6 +21,7 @@ interface ProductManagementTableProps {
 export function ProductManagementTable({ products, loading, canEdit }: ProductManagementTableProps) {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
+  const [stockStatus, setStockStatus] = useState<StockStatus | "">("");
   const [toDelete, setToDelete] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -36,9 +37,9 @@ export function ProductManagementTable({ products, loading, canEdit }: ProductMa
         p.name.toLowerCase().includes(search.toLowerCase()) ||
         p.sku.toLowerCase().includes(search.toLowerCase());
       const matchesCategory = !category || p.category === category;
-      return matchesSearch && matchesCategory;
+      return matchesSearch && matchesCategory && (!stockStatus || getStockStatus(p) === stockStatus);
     });
-  }, [products, search, category]);
+  }, [products, search, category, stockStatus]);
 
   async function handleConfirmDelete() {
     if (!toDelete) return;
@@ -56,8 +57,8 @@ export function ProductManagementTable({ products, loading, canEdit }: ProductMa
 
   return (
     <div>
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-1 flex-col gap-3 sm:flex-row">
+      <div className="mb-4 rounded-2xl border border-border bg-white p-4 sm:p-5"><div className="mb-4 flex flex-wrap items-center justify-between gap-2"><div><p className="text-sm font-semibold">Product catalogue</p><p className="mt-1 text-xs text-text-secondary">{products.length} active products · {products.filter(p=>getStockStatus(p)==="low-stock").length} low · {products.filter(p=>p.stock===0).length} out of stock</p></div><button type="button" onClick={()=>{setSearch("");setCategory("");setStockStatus("");}} className="text-xs font-semibold text-violet hover:underline">Reset filters</button></div><div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="grid flex-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(120px,160px)_minmax(120px,160px)]">
           <div className="relative flex-1 sm:max-w-xs">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
             <Input
@@ -70,10 +71,11 @@ export function ProductManagementTable({ products, loading, canEdit }: ProductMa
           <Select
             value={category}
             onChange={(e) => setCategory(e.target.value)}
-            placeholder="All categories"
-            options={categories.map((c) => ({ value: c, label: c }))}
-            className="sm:max-w-[200px]"
+            aria-label="Filter by category"
+            options={[{value:"",label:"All categories"},...categories.map((c) => ({ value: c, label: c }))]}
+            className="w-full"
           />
+          <Select aria-label="Filter by stock" value={stockStatus} onChange={e=>setStockStatus(e.target.value as StockStatus | "")} options={[{value:"",label:"All stock"},{value:"in-stock",label:"In stock"},{value:"low-stock",label:"Low stock"},{value:"out-of-stock",label:"Out of stock"}]}/>
         </div>
         {canEdit && (
           <Link href="/dashboard/products/new">
@@ -82,7 +84,7 @@ export function ProductManagementTable({ products, loading, canEdit }: ProductMa
             </Button>
           </Link>
         )}
-      </div>
+      </div><p className="mt-3 text-xs text-text-secondary">{filtered.length} matching products</p></div>
 
       {loading ? (
         <div className="space-y-2">
@@ -94,7 +96,7 @@ export function ProductManagementTable({ products, loading, canEdit }: ProductMa
         <EmptyProductsState hasProducts={products.length > 0} canEdit={canEdit} />
       ) : (
         <>
-          <div className="hidden overflow-x-auto rounded-xl border border-border sm:block">
+          <div className="hidden overflow-x-auto rounded-2xl border border-border bg-white shadow-sm md:block">
             <table className="w-full min-w-[720px] border-collapse text-sm">
               <thead className="bg-slate-50">
                 <tr>
@@ -115,7 +117,7 @@ export function ProductManagementTable({ products, loading, canEdit }: ProductMa
             </table>
           </div>
 
-          <div className="space-y-3 sm:hidden">
+          <div className="grid gap-3 sm:grid-cols-2 md:hidden">
             {filtered.map((product) => (
               <ProductRowMobile key={product.id} product={product} canEdit={canEdit} onDelete={setToDelete} />
             ))}

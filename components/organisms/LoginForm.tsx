@@ -33,7 +33,8 @@ function LoginFormFields() {
     try {
       await loginWithEmail(email, password);
       toast.success("Welcome back!");
-      router.push(searchParams.get("next") || "/dashboard");
+      const next = searchParams.get("next");
+      router.push(next && (next === "/dashboard" || next.startsWith("/dashboard/")) && !next.includes("\\") ? next : "/dashboard");
     } catch (err) {
       toast.error(friendlyError(err));
     } finally {
@@ -46,6 +47,7 @@ function LoginFormFields() {
       <Input
         label="Email"
         name="email"
+        autoComplete="email"
         type="email"
         placeholder="you@business.com"
         required
@@ -55,6 +57,7 @@ function LoginFormFields() {
       <Input
         label="Password"
         name="password"
+        autoComplete="current-password"
         type="password"
         placeholder="Your password"
         required

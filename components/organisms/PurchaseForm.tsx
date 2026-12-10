@@ -40,7 +40,7 @@ export function PurchaseForm({ products }: { products: Product[] }) {
       toast.error("Select a product.");
       return;
     }
-    if (!Number.isFinite(qtyNum) || qtyNum <= 0) {
+    if (!Number.isSafeInteger(qtyNum) || qtyNum <= 0) {
       toast.error("Enter a valid quantity.");
       return;
     }
@@ -69,7 +69,7 @@ export function PurchaseForm({ products }: { products: Product[] }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
+    <form onSubmit={handleSubmit} className="max-w-xl space-y-5 rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-7">
       <Select
         label="Product"
         placeholder="Select a product"

@@ -16,13 +16,13 @@
   --color-error-50: #FEF2F2;
 
   /* Surfaces */
-  --color-bg: #F8FAFC;
+  --color-bg: #F5F6FA;
   --color-card: #FFFFFF;
-  --color-border: #E2E8F0;
+  --color-border: #DFE4EC;
 
   /* Text */
   --color-text-primary: #0F172A;
-  --color-text-secondary: #64748B;
+  --color-text-secondary: #536174;
 
   /* Type */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
@@ -80,3 +80,13 @@
 .animate-count-up {
   animation: count-up 0.3s ease-out;
 }
+
+@layer base {
+  button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+  a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--color-violet); outline-offset: 3px; }
+  h1, h2 { letter-spacing: -0.035em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+.bizstock-mobile-nav { padding-bottom: env(safe-area-inset-bottom, 0px); }

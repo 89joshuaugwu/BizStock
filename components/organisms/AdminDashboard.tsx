@@ -85,8 +85,8 @@ export function AdminDashboard() {
 
   return (
     <div>
-      <header className="sticky top-0 z-10 border-b border-border bg-white">
-        <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+      <header className="sticky top-0 z-10 border-b border-border bg-white/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Logo size={28} />
           <div className="flex items-center gap-3">
             <span className="hidden items-center gap-1.5 text-sm text-text-secondary sm:flex">
@@ -99,12 +99,12 @@ export function AdminDashboard() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <ContactNumberCard />
 
         <div className="mb-4 mt-8 flex items-center justify-between">
           <div>
-            <h1 className="text-xl font-bold text-text-primary">Businesses</h1>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-violet">Platform workspace</p><h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">Businesses</h1>
             <p className="mt-0.5 text-sm text-text-secondary">
               {businesses.length} business{businesses.length !== 1 ? "es" : ""}
             </p>

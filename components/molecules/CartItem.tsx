@@ -24,13 +24,13 @@ export function CartItem({ line, onIncrement, onDecrement, onRemove }: CartItemP
   const atMax = line.qty >= line.availableStock;
 
   return (
-    <div className="flex items-center gap-3 border-b border-border py-3 last:border-0">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border py-3 last:border-0">
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium text-text-primary">{line.name}</p>
         <p className="font-mono text-xs text-text-secondary">{line.sku}</p>
       </div>
 
-      <div className="flex items-center gap-1.5 rounded-lg border border-border">
+      <div className="flex items-center justify-self-end gap-1 rounded-lg border border-border">
         <button
           onClick={() => onDecrement(line.productId)}
           aria-label={`Decrease quantity of ${line.name}`}
@@ -49,14 +49,14 @@ export function CartItem({ line, onIncrement, onDecrement, onRemove }: CartItemP
         </button>
       </div>
 
-      <p className="w-24 text-right text-sm font-semibold tabular-nums text-text-primary">
+      <p className="text-sm font-semibold tabular-nums text-text-primary">
         {formatNaira(lineTotal)}
       </p>
 
       <button
         onClick={() => onRemove(line.productId)}
         aria-label={`Remove ${line.name} from cart`}
-        className="rounded-lg p-1.5 text-text-secondary hover:bg-error-50 hover:text-error"
+        className="justify-self-end rounded-lg p-2 text-text-secondary hover:bg-error-50 hover:text-error"
       >
         <X className="h-4 w-4" />
       </button>

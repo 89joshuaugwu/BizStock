@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, type SelectHTMLAttributes } from "react";
+import { forwardRef, useId, type SelectHTMLAttributes } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 
@@ -20,7 +20,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   { label, error, options, placeholder, className, id, ...props },
   ref
 ) {
-  const selectId = id ?? props.name;
+  const generatedId = useId();
+  const selectId = id ?? props.name ?? generatedId;
 
   return (
     <div className="w-full">
@@ -34,7 +35,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           ref={ref}
           id={selectId}
           className={cn(
-            "h-11 w-full appearance-none rounded-lg border border-border bg-white px-3 pr-9 text-sm text-text-primary",
+            "h-12 w-full appearance-none rounded-xl border border-border bg-white px-3 pr-9 text-sm text-text-primary",
             "focus:outline-none focus:ring-2 focus:ring-violet focus:border-violet",
             "disabled:bg-slate-50 disabled:text-text-secondary",
             error && "border-error focus:ring-error focus:border-error",

@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, type InputHTMLAttributes } from "react";
+import { forwardRef, useId, type InputHTMLAttributes } from "react";
 import { cn } from "@/lib/cn";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -13,7 +13,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   { label, error, hint, className, id, ...props },
   ref
 ) {
-  const inputId = id ?? props.name;
+  const generatedId = useId();
+  const inputId = id ?? props.name ?? generatedId;
 
   return (
     <div className="w-full">
@@ -26,7 +27,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         ref={ref}
         id={inputId}
         className={cn(
-          "h-11 w-full rounded-lg border border-border bg-white px-3 text-sm text-text-primary",
+          "h-12 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary",
           "placeholder:text-text-secondary",
           "focus:outline-none focus:ring-2 focus:ring-violet focus:border-violet",
           "disabled:bg-slate-50 disabled:text-text-secondary",
