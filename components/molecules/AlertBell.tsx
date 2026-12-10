@@ -35,6 +35,7 @@ export function AlertBell() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
         aria-label={`Notifications${unreadCount ? `, ${unreadCount} unread` : ""}`}
         className="relative flex h-11 w-11 items-center justify-center rounded-lg text-text-secondary hover:bg-slate-100"
       >
@@ -47,9 +48,9 @@ export function AlertBell() {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-12 z-30 w-80 max-w-[90vw] rounded-xl border border-border bg-white shadow-lg">
+        <div className="fixed inset-x-3 top-16 z-40 overflow-hidden rounded-2xl border border-border bg-white shadow-xl sm:absolute sm:inset-x-auto sm:right-0 sm:top-14 sm:w-96">
           <div className="border-b border-border px-4 py-3">
-            <p className="font-semibold text-text-primary">Notifications</p>
+            <div className="flex items-center justify-between gap-2"><p className="font-semibold text-text-primary">Notifications</p><span className="rounded-md bg-violet-50 px-2 py-1 text-xs font-semibold text-violet">{unreadCount} unread</span></div><p className="mt-1 text-xs text-text-secondary">Stock and inventory updates</p>
           </div>
           <div className="max-h-96 overflow-y-auto scrollbar-thin">
             {notifications.length === 0 ? (

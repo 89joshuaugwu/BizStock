@@ -69,7 +69,8 @@ export function PurchaseForm({ products }: { products: Product[] }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-xl space-y-5 rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-7">
+    <form onSubmit={handleSubmit} className="biz-surface min-w-0 space-y-5 p-5 sm:p-7">
+      <div className="border-b border-border pb-5"><p className="biz-kicker">Supplier delivery</p><h2 className="mt-2 text-xl font-semibold">Purchase details</h2><p className="mt-2 text-sm text-text-secondary">Select a product, then enter the actual quantity and price.</p></div>
       <Select
         label="Product"
         placeholder="Select a product"
@@ -79,7 +80,7 @@ export function PurchaseForm({ products }: { products: Product[] }) {
       />
 
       {selectedProduct && (
-        <p className="-mt-2 text-sm text-text-secondary">
+        <p className="rounded-xl bg-violet-50 p-3 text-sm font-medium text-violet-dark">
           Currently {selectedProduct.stock} units in stock.
         </p>
       )}
@@ -103,13 +104,9 @@ export function PurchaseForm({ products }: { products: Product[] }) {
       />
       <Input label="Supplier" required value={supplier} onChange={(e) => setSupplier(e.target.value)} />
 
-      {quantity && costPrice && Number.isFinite(Number(quantity)) && Number.isFinite(Number(costPrice)) && (
-        <p className="text-sm text-text-secondary">
-          Total cost: <span className="font-semibold text-text-primary">{formatNaira(Number(quantity) * Number(costPrice))}</span>
-        </p>
-      )}
+      <div className="rounded-2xl border border-border bg-slate-50 p-4"><p className="text-xs font-medium text-text-secondary">Estimated purchase total</p><p className="mt-2 text-2xl font-semibold tabular-nums">{formatNaira(quantity&&costPrice&&Number.isFinite(Number(quantity)*Number(costPrice))?Number(quantity)*Number(costPrice):0)}</p><p className="mt-2 text-xs text-text-secondary">Quantity × unit cost</p></div>
 
-      <Button type="submit" loading={saving} disabled={products.length === 0}>
+      <Button type="submit" fullWidth loading={saving} disabled={products.length === 0}>
         Record purchase
       </Button>
     </form>

@@ -1,8 +1,9 @@
 "use client";
 
+import { PageHeading,Metric,EmptyState } from "@/components/ui/WorkspaceUI";
+import { ProductThumbnail } from "@/components/ui/ProductThumbnail";
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { ProductForm } from "@/components/organisms/ProductForm";
 import { StockAdjustmentForm } from "@/components/organisms/StockAdjustmentForm";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -48,20 +49,10 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
 
   return (
     <div>
-      <Link
-        href="/dashboard/products"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-text-secondary hover:text-text-primary"
-      >
-        <ArrowLeft className="h-4 w-4" /> Back to products
-      </Link>
-
-      <div className="mb-6 flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-bold text-text-primary">{product.name}</h1>
-        <StatusBadge status={getStockStatus(product)} />
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+      <PageHeading eyebrow="Inventory · Product details" title={product.name} description={product.sku+" · "+product.category} backHref="/dashboard/products" backLabel="All products" action={<StatusBadge status={getStockStatus(product)}/>}/>
+      <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4"><div className="biz-surface flex items-center gap-3 p-4"><ProductThumbnail product={product}/><div className="min-w-0"><p className="text-xs text-text-secondary">Product</p><p className="truncate text-sm font-semibold">{product.name}</p></div></div><Metric label="Available stock" value={product.stock+" units"}/><Metric label="Selling price" value={formatNaira(product.sellingPrice)}/><Metric label="Reorder threshold" value={product.reorderThreshold+" units"}/></div>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+        <div className="min-w-0">
           {isOwner ? (
             <><ProductForm product={product} /><StockAdjustmentForm product={product} /></>
           ) : (
@@ -75,7 +66,7 @@ export default function ProductDetailPage({ params }: { params: Promise<{ id: st
               <CardTitle>Stock history</CardTitle>
             </CardHeader>
             {movements.length === 0 ? (
-              <p className="py-6 text-center text-sm text-text-secondary">No movements recorded yet.</p>
+              <EmptyState title="No stock movements" description="Opening stock, sales, purchases and adjustments appear here."/>
             ) : (
               <div className="max-h-[480px] overflow-y-auto scrollbar-thin">
                 {movements.map((m) => (

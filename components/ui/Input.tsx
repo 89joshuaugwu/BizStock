@@ -27,9 +27,9 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         ref={ref}
         id={inputId}
         className={cn(
-          "h-12 w-full rounded-xl border border-border bg-white px-3 text-sm text-text-primary",
-          "placeholder:text-text-secondary",
-          "focus:outline-none focus:ring-2 focus:ring-violet focus:border-violet",
+          "h-12 min-w-0 w-full rounded-[11px] border border-border bg-white px-3 text-sm text-text-primary",
+          "placeholder:text-slate-400",
+          "focus:outline-none focus:ring-2 focus:ring-violet/30 focus:border-violet",
           "disabled:bg-slate-50 disabled:text-text-secondary",
           error && "border-error focus:ring-error focus:border-error",
           className

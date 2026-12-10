@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductThumbnail } from "@/components/ui/ProductThumbnail";
 import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
 import { StatusBadge } from "@/components/ui/StatusBadge";
@@ -18,9 +19,7 @@ export function ProductRowDesktop({ product, canEdit, onDelete }: ProductRowProp
   return (
     <tr className="border-b border-border last:border-0 hover:bg-slate-50/60">
       <td className="px-4 py-3">
-        <Link href={`/dashboard/products/${product.id}`} className="font-semibold text-text-primary hover:text-violet">
-          {product.name}
-        </Link>
+        <Link href={`/dashboard/products/${product.id}`} className="flex min-w-0 items-center gap-3 font-semibold text-text-primary hover:text-violet"><ProductThumbnail product={product} className="h-10 w-10"/><span className="max-w-[210px] break-words">{product.name}</span></Link>
       </td>
       <td className="px-4 py-3 font-mono text-xs text-text-secondary">{product.sku}</td>
       <td className="px-4 py-3 text-text-secondary">{product.category}</td>
@@ -57,17 +56,17 @@ export function ProductRowMobile({ product, canEdit, onDelete }: ProductRowProps
   const status = getStockStatus(product);
 
   return (
-    <div className="rounded-2xl border border-border bg-white p-4 shadow-sm">
-      <div className="mb-2 flex items-start justify-between gap-2">
-        <div>
+    <div className="biz-surface p-4">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 flex-1 items-center gap-3"><ProductThumbnail product={product}/><div className="min-w-0">
           <Link href={`/dashboard/products/${product.id}`} className="font-semibold text-text-primary">
             {product.name}
           </Link>
-          <p className="font-mono text-xs text-text-secondary">{product.sku}</p>
-        </div>
+          <p className="mt-1 truncate font-mono text-xs text-text-secondary">{product.sku}</p>
+        </div></div>
         <StatusBadge status={status} />
       </div>
-      <dl className="grid grid-cols-2 gap-x-3 gap-y-1 text-sm">
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-slate-50/80 p-3 text-sm">
         <dt className="text-text-secondary">Category</dt>
         <dd className="text-right text-text-primary">{product.category}</dd>
         <dt className="text-text-secondary">Stock</dt>

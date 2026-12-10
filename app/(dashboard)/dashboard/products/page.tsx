@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeading } from "@/components/ui/WorkspaceUI";
 import { useEffect, useState } from "react";
 import { ProductManagementTable } from "@/components/organisms/ProductManagementTable";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -22,12 +23,7 @@ export default function ProductsPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">Products</h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          {isOwner ? "Manage your product catalog and stock levels." : "View current stock levels and prices."}
-        </p>
-      </div>
+      <PageHeading eyebrow="Inventory · Catalogue" title="Products" description={isOwner?"Manage your catalogue, prices and stock levels.":"Browse your business catalogue and available stock."}/>
       <ProductManagementTable products={products} loading={loading} canEdit={isOwner} />
     </div>
   );

@@ -7,15 +7,16 @@ import { Toaster } from "react-hot-toast";
 export function AppToaster() {
   return (
     <Toaster
-      position="top-center"
+      position="top-right"
       toastOptions={{
         duration: 4000,
         style: {
-          background: "#0F172A",
+          background: "#211C35",
           color: "#F8FAFC",
           fontSize: "14px",
-          borderRadius: "10px",
-          padding: "10px 14px",
+          borderRadius: "14px",
+          padding: "14px 16px",
+          maxWidth: "min(420px, calc(100vw - 28px))",
         },
         success: {
           duration: 2500,

@@ -1,0 +1,16 @@
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Package } from "lucide-react";
+import type { ReactNode } from "react";
+export function PageHeading({eyebrow,title,description,action,backHref,backLabel="Back"}:{eyebrow:string;title:string;description?:string;action?:ReactNode;backHref?:string;backLabel?:string}) {
+  return <header className="mb-6 sm:mb-8">{backHref && <Link href={backHref} className="mb-5 inline-flex items-center gap-2 text-sm font-medium text-text-secondary hover:text-violet"><ArrowLeft className="h-4 w-4"/>{backLabel}</Link>}<div className="flex flex-wrap items-end justify-between gap-4"><div className="min-w-0 flex-1"><p className="biz-kicker">{eyebrow}</p><h1 className="mt-2 break-words text-[clamp(1.8rem,3.3vw,2.55rem)] font-semibold leading-[1.13] text-text-primary">{title}</h1>{description && <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary sm:text-[15px]">{description}</p>}</div>{action && <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div>}</div></header>;
+}
+export function EmptyState({title,description,action,icon}:{title:string;description:string;action?:ReactNode;icon?:ReactNode}) {
+  return <div className="flex min-h-52 flex-col items-center justify-center px-5 py-10 text-center"><span className="mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-violet-50 text-violet">{icon ?? <Package className="h-6 w-6"/>}</span><h3 className="font-semibold text-text-primary">{title}</h3><p className="mt-2 max-w-xs text-sm leading-relaxed text-text-secondary">{description}</p>{action && <div className="mt-5">{action}</div>}</div>;
+}
+export function Metric({label,value,detail,icon,tone="default"}:{label:string;value:string|number;detail?:string;icon?:ReactNode;tone?:"default"|"warning"|"success"|"error"}) {
+  const colours={default:"bg-violet-50 text-violet",warning:"bg-warning-50 text-warning",success:"bg-success-50 text-success",error:"bg-error-50 text-error"};
+  return <div className="biz-surface flex min-w-0 flex-col p-4 sm:p-5"><div className="flex items-start justify-between gap-2"><p className="max-w-[11rem] text-xs font-medium leading-relaxed text-text-secondary sm:text-sm">{label}</p>{icon && <span className={"grid h-9 w-9 shrink-0 place-items-center rounded-xl "+colours[tone]}>{icon}</span>}</div><p className="mt-4 break-words text-[clamp(1.45rem,2.5vw,2.05rem)] font-semibold leading-tight tracking-tight tabular-nums">{value}</p>{detail && <p className="mt-2 text-xs leading-relaxed text-text-secondary">{detail}</p>}</div>;
+}
+export function GuidePanel({label,title,description,children,href,linkLabel}:{label:string;title:string;description:string;children?:ReactNode;href?:string;linkLabel?:string}){
+  return <aside className="biz-surface h-fit p-5 sm:p-6"><p className="biz-kicker">{label}</p><h2 className="mt-3 text-xl font-semibold">{title}</h2><p className="mt-3 text-sm leading-relaxed text-text-secondary">{description}</p>{children && <div className="mt-5 space-y-3 border-t border-border pt-5 text-sm leading-relaxed">{children}</div>}{href && <Link href={href} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-violet hover:underline">{linkLabel ?? "Learn more"}<ArrowRight className="h-4 w-4"/></Link>}</aside>;
+}

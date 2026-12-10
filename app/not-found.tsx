@@ -1,24 +1,6 @@
 import Link from "next/link";
-import { PackageSearch } from "lucide-react";
+import { ArrowLeft, PackageSearch } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
-
-export default function NotFound() {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-bg px-4 text-center">
-      <Logo size={36} className="mb-6" />
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-violet-50">
-        <PackageSearch className="h-7 w-7 text-violet" />
-      </div>
-      <h1 className="mt-5 text-2xl font-bold text-text-primary">Page not found</h1>
-      <p className="mt-2 max-w-sm text-sm text-text-secondary">
-        The page you&apos;re looking for doesn&apos;t exist or may have moved.
-      </p>
-      <Link
-        href="/"
-        className="mt-6 flex h-11 items-center rounded-lg bg-violet px-5 text-sm font-medium text-white hover:bg-violet-dark"
-      >
-        Back to home
-      </Link>
-    </div>
-  );
+export default function NotFound(){
+  return <main className="grid min-h-dvh place-items-center bg-bg p-5"><div className="biz-surface w-full max-w-lg p-8 text-center sm:p-12"><Link href="/"><Logo size={36}/></Link><div className="mx-auto mt-9 grid h-20 w-20 place-items-center rounded-[24px] bg-violet-50 text-violet"><PackageSearch className="h-9 w-9"/></div><p className="biz-kicker mt-7">Error 404</p><h1 className="mt-3 text-4xl font-semibold">Page not found.</h1><p className="mt-3 text-sm leading-relaxed text-text-secondary">The page may have moved or the link may be incorrect. You can return to your workspace or the home page.</p><div className="mt-7 flex flex-wrap justify-center gap-2"><Link href="/" className="biz-btn-secondary"><ArrowLeft className="h-4 w-4"/>Home</Link><Link href="/dashboard" className="biz-btn">Workspace</Link></div></div></main>;
 }

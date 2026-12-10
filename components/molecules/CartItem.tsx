@@ -27,7 +27,7 @@ export function CartItem({ line, onIncrement, onDecrement, onRemove }: CartItemP
     <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b border-border py-3 last:border-0">
       <div className="min-w-0 flex-1">
         <p className="truncate font-medium text-text-primary">{line.name}</p>
-        <p className="font-mono text-xs text-text-secondary">{line.sku}</p>
+        <p className="mt-1 text-xs text-text-secondary">{line.sku} · {formatNaira(line.unitPrice)} / unit</p>
       </div>
 
       <div className="flex items-center justify-self-end gap-1 rounded-lg border border-border">

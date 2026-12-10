@@ -76,19 +76,21 @@ export function DataTable<T>({
   }
 
   if (rows.length === 0) {
-    return <div className="py-12">{emptyState ?? <p className="text-center text-text-secondary">No records found.</p>}</div>;
+    return <div className="biz-surface">{emptyState ?? <p className="text-center text-text-secondary">No records found.</p>}</div>;
   }
 
   return (
     <>
       {/* Desktop / tablet table */}
-      <div className="hidden overflow-x-auto rounded-xl border border-border sm:block">
+      <div className="biz-surface hidden overflow-x-auto xl:block">
         <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50">
             <tr>
               {columns.map((col) => (
                 <th
                   key={col.key}
+                  scope="col"
+                  aria-sort={col.sortValue ? sortKey===col.key ? sortDir==="asc"?"ascending":"descending" : "none" : undefined}
                   className={cn(
                     "border-b border-border px-4 py-3 text-left font-semibold text-text-secondary",
                     col.numeric && "text-right"
@@ -141,17 +143,17 @@ export function DataTable<T>({
       </div>
 
       {/* Mobile: card-per-row per DESIGN.md Section 4 */}
-      <div className="space-y-3 sm:hidden">
+      <div className="grid gap-3 sm:grid-cols-2 xl:hidden">
         {sortedRows.map((row) => (
-          <div key={rowKey(row)} className="rounded-xl border border-border bg-white p-4">
-            {mobileCardTitle && <div className="mb-2 font-semibold text-text-primary">{mobileCardTitle(row)}</div>}
-            <dl className="space-y-1.5">
+          <div key={rowKey(row)} className="biz-surface p-5">
+            {mobileCardTitle && <div className="mb-4 border-b border-border pb-3 font-semibold text-text-primary">{mobileCardTitle(row)}</div>}
+            <dl className="space-y-2.5">
               {columns
                 .filter((c) => !c.hideOnMobile)
                 .map((col) => (
                   <div key={col.key} className="flex items-center justify-between gap-3 text-sm">
                     <dt className="text-text-secondary">{col.header}</dt>
-                    <dd className={cn("text-text-primary", col.numeric && "tabular-nums")}>{col.render(row)}</dd>
+                    <dd className={cn("min-w-0 break-words text-right text-text-primary", col.numeric && "tabular-nums")}>{col.render(row)}</dd>
                   </div>
                 ))}
             </dl>

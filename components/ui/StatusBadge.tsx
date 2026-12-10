@@ -22,14 +22,13 @@ const config: Record<StockStatus, { label: string; classes: string; Icon: typeof
 };
 
 export function StatusBadge({ status }: { status: StockStatus }) {
-  const { label, classes, Icon, pulse } = config[status];
+  const { label, classes, Icon } = config[status];
 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
-        classes,
-        pulse && "animate-pulse-badge"
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border px-2 py-1 text-[11px] font-semibold",
+        classes
       )}
     >
       <Icon className="h-3.5 w-3.5" />

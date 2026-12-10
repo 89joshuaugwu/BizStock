@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { PageHeading } from "@/components/ui/WorkspaceUI";
 import { useEffect, useState } from "react";
 import { SalesScreen } from "@/components/organisms/SalesScreen";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -22,10 +24,7 @@ export default function SalesPage() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">New Sale</h1>
-        <p className="mt-1 text-sm text-text-secondary">Search a product to add it to the cart, then complete the sale.</p>
-      </div>
+      <PageHeading eyebrow="Transactions · Point of sale" title="New sale" description="Select products, review the cart and complete the transaction." action={<Link href="/dashboard/sales/history" className="biz-btn-secondary">Sales history</Link>}/>
       <SalesScreen products={products} loading={loading} />
     </div>
   );

@@ -19,7 +19,7 @@ export function StockAdjustmentForm({ product }: {product: Product}) {
     catch(e){toast.error(e instanceof Error ? e.message : "Adjustment failed.");}
     finally{setSaving(false);}
   }
-  return <form onSubmit={submit} className="mt-6 max-w-2xl space-y-4 rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-6">
+  return <form onSubmit={submit} className="biz-surface mt-5 min-w-0 space-y-4 p-5 sm:p-6">
     <div className="border-b border-border pb-4"><p className="text-xs font-semibold uppercase tracking-wider text-violet">Inventory control</p><h2 className="mt-2 text-lg font-semibold text-text-primary">Authorised stock adjustment</h2>
     <p className="mt-1 text-sm text-text-secondary">Current stock: {product.stock}. Use purchases for stock received from suppliers. Record a reason for corrections or damaged goods.</p></div>
     <label htmlFor="adjustment-direction" className="block text-sm font-medium">Direction</label>

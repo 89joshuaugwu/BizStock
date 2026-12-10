@@ -1,21 +1,8 @@
 "use client";
-
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  LayoutDashboard,
-  Package,
-  ShoppingCart,
-  History,
-  Truck,
-  BarChart3,
-  Users,
-  Settings as SettingsIcon,
-  MoreHorizontal,
-  LogOut,
-  ChevronDown,
-} from "lucide-react";
+import { LayoutDashboard, Package, ShoppingCart, History, Truck, BarChart3, Users, Settings as SettingsIcon, MoreHorizontal, LogOut, ChevronDown, ChevronRight, Plus } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { AlertBell } from "@/components/molecules/AlertBell";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -24,184 +11,55 @@ import { cn } from "@/lib/cn";
 import { darkenHex, lightenHex } from "@/lib/color";
 import { Modal } from "@/components/ui/Modal";
 
-interface NavItem {
-  href: string;
-  label: string;
-  icon: typeof LayoutDashboard;
-  ownerOnly?: boolean;
-}
-
-const NAV_ITEMS: NavItem[] = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/dashboard/products", label: "Products", icon: Package },
-  { href: "/dashboard/sales", label: "New Sale", icon: ShoppingCart },
-  { href: "/dashboard/sales/history", label: "Sales History", icon: History },
-  { href: "/dashboard/purchases", label: "Purchases", icon: Truck, ownerOnly: true },
-  { href: "/dashboard/purchases/history", label: "Purchase History", icon: History, ownerOnly: true },
-  { href: "/dashboard/reports", label: "Reports", icon: BarChart3, ownerOnly: true },
-  { href: "/dashboard/staff", label: "Staff", icon: Users, ownerOnly: true },
-  { href: "/dashboard/settings", label: "Settings", icon: SettingsIcon, ownerOnly: true },
+type NavItem = {href:string;label:string;icon:typeof LayoutDashboard;ownerOnly?:boolean};
+const GROUPS:{label:string;items:NavItem[]}[]=[
+  {label:"Workspace",items:[{href:"/dashboard",label:"Overview",icon:LayoutDashboard},{href:"/dashboard/products",label:"Products",icon:Package}]},
+  {label:"Transactions",items:[{href:"/dashboard/sales",label:"New sale",icon:ShoppingCart},{href:"/dashboard/sales/history",label:"Sales history",icon:History},{href:"/dashboard/purchases",label:"Purchases",icon:Truck,ownerOnly:true},{href:"/dashboard/purchases/history",label:"Purchase history",icon:History,ownerOnly:true}]},
+  {label:"Management",items:[{href:"/dashboard/reports",label:"Reports",icon:BarChart3,ownerOnly:true},{href:"/dashboard/staff",label:"Team",icon:Users,ownerOnly:true},{href:"/dashboard/settings",label:"Settings",icon:SettingsIcon,ownerOnly:true}]}
 ];
-
-const MOBILE_TAB_COUNT = 4;
-
-export function AppShell({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const { appUser, business, isOwner } = useAuth();
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
-
-  const items = NAV_ITEMS.filter((item) => !item.ownerOnly || isOwner);
-  const mobileTabs = items.slice(0, MOBILE_TAB_COUNT);
-  const mobileMore = items.slice(MOBILE_TAB_COUNT);
-
-  function isActive(href: string) {
-    const match = items.filter(item => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href + "/"))).sort((a,b)=>b.href.length-a.href.length)[0];
-    return match?.href === href;
-  }
-
-  async function handleLogout() {
-    await logout();
-    router.push("/auth/login");
-  }
-
-  // Per-business branding: when the owner has set a brandColor (Settings
-  // → Branding), override the Violet CSS variables for this whole
-  // subtree. Every `bg-violet`, `text-violet`, etc. utility compiles to
-  // `var(--color-violet)`, so overriding the variable on this wrapper is
-  // enough to re-theme the entire dashboard without touching any
-  // individual component. Falls back to the default Violet brand
-  // (defined in app/globals.css) when no brandColor is set.
-  const brandStyle = business?.brandColor
-    ? ({
-        "--color-violet": business.brandColor,
-        "--color-violet-dark": darkenHex(business.brandColor, 0.15),
-        "--color-violet-50": lightenHex(business.brandColor, 0.95),
-        "--color-violet-100": lightenHex(business.brandColor, 0.88),
-      } as CSSProperties)
-    : undefined;
-
-  return (
-    <div className="min-h-screen bg-bg" style={brandStyle}>
-      {/* Top bar */}
-      <header className="sticky top-0 z-20 border-b border-border bg-white/95 backdrop-blur">
-        <div className="flex h-16 items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-5">
-            <Link href="/dashboard" className="max-w-[180px] truncate sm:max-w-[280px]">
-              <Logo size={28} logoUrl={business?.logoUrl} wordmarkText={business?.name} />
-            </Link>
-          </div>
-
-          <div className="flex shrink-0 items-center gap-2">
-            <AlertBell />
-            <div className="relative">
-              <button
-                onClick={() => setUserMenuOpen((o) => !o)} aria-label="Account menu" aria-expanded={userMenuOpen}
-                className="flex h-11 items-center gap-2 rounded-lg px-2 hover:bg-slate-100"
-              >
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-violet-100 text-sm font-semibold text-violet-dark">
-                  {appUser?.displayName?.[0]?.toUpperCase() ?? "?"}
-                </div>
-                <div className="hidden text-left sm:block">
-                  <p className="text-sm font-medium text-text-primary">{appUser?.displayName}</p>
-                  <p className="text-xs capitalize text-text-secondary">{appUser?.role}</p>
-                </div>
-                <ChevronDown className="hidden h-4 w-4 text-text-secondary sm:block" />
-              </button>
-
-              {userMenuOpen && (
-                <div className="absolute right-0 top-12 w-48 rounded-xl border border-border bg-white py-1.5 shadow-lg">
-                  <div className="border-b border-border px-3 pb-2">
-                    <p className="truncate text-sm font-medium text-text-primary">{appUser?.email}</p>
-                  </div>
-                  <button
-                    onClick={handleLogout}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-sm text-error hover:bg-error-50"
-                  >
-                    <LogOut className="h-4 w-4" /> Log out
-                  </button>
-                </div>
-              )}
+export function AppShell({children}:{children:ReactNode}){
+  const pathname=usePathname(),router=useRouter();
+  const {appUser,business,isOwner}=useAuth();
+  const [userMenuOpen,setUserMenuOpen]=useState(false),[moreOpen,setMoreOpen]=useState(false);
+  const menu=useRef<HTMLDivElement>(null);
+  const groups=GROUPS.map(g=>({...g,items:g.items.filter(i=>!i.ownerOnly||isOwner)})).filter(g=>g.items.length);
+  const items=groups.flatMap(g=>g.items);
+  const active=items.filter(i=>pathname===i.href||(i.href!=="/dashboard"&&pathname.startsWith(i.href+"/"))).sort((a,b)=>b.href.length-a.href.length)[0];
+  const mobileTabs=items.slice(0,4),mobileMore=items.slice(4);
+  const initials=(appUser?.displayName||"?").trim().split(/\s+/).slice(0,2).map(s=>s[0]?.toUpperCase()).join("");
+  const color=business?.brandColor;
+  const brandStyle=color&&/^#[0-9a-fA-F]{6}$/.test(color)?({"--color-violet":color,"--color-violet-dark":darkenHex(color,.18),"--color-violet-50":lightenHex(color,.95),"--color-violet-100":lightenHex(color,.88)} as CSSProperties):undefined;
+  useEffect(()=>{const close=(e:MouseEvent)=>{if(menu.current&&!menu.current.contains(e.target as Node))setUserMenuOpen(false);};const key=(e:KeyboardEvent)=>{if(e.key==="Escape")setUserMenuOpen(false);};document.addEventListener("mousedown",close);document.addEventListener("keydown",key);return()=>{document.removeEventListener("mousedown",close);document.removeEventListener("keydown",key);};},[]);
+  async function handleLogout(){setUserMenuOpen(false);await logout();router.push("/auth/login");}
+  return <div className="min-h-dvh bg-bg" style={brandStyle}>
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-[248px] flex-col border-r border-border bg-white lg:flex">
+      <Link href="/dashboard" className="flex h-[78px] shrink-0 items-center gap-3 px-6"><Logo size={32}/></Link>
+      <div className="mx-4 mb-6 flex items-center gap-3 rounded-xl border border-border bg-slate-50/60 p-3">
+        <Logo size={34} showWordmark={false} logoUrl={business?.logoUrl} wordmarkText={business?.name}/>
+        <div className="min-w-0"><p className="truncate text-sm font-semibold">{business?.name||"Your business"}</p><p className="mt-0.5 text-xs capitalize text-text-secondary">{appUser?.role||"Member"} workspace</p></div>
+      </div>
+      <nav aria-label="Workspace navigation" className="flex-1 space-y-6 overflow-y-auto px-4 pb-5 scrollbar-thin">
+        {groups.map(g=><div key={g.label}><p className="mb-2 px-3 text-[10px] font-semibold uppercase tracking-[.13em] text-text-secondary">{g.label}</p><div className="space-y-1">{g.items.map(i=><Link key={i.href} href={i.href} aria-current={active?.href===i.href?"page":undefined} className={cn("flex min-h-10 items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",active?.href===i.href?"bg-violet-50 font-semibold text-violet":"text-text-secondary hover:bg-slate-50 hover:text-text-primary")}><i.icon className="h-[18px] w-[18px] shrink-0" aria-hidden="true"/><span className="min-w-0 flex-1">{i.label}</span>{active?.href===i.href&&<span className="h-1.5 w-1.5 rounded-full bg-violet"/>}</Link>)}</div></div>)}
+      </nav>
+      <div className="border-t border-border p-4"><div className="flex items-center gap-3 rounded-xl px-2 py-2"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-50 text-xs font-semibold text-violet">{initials}</span><div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{appUser?.displayName||"Account"}</p><p className="truncate text-xs text-text-secondary">{appUser?.email}</p></div><button type="button" aria-label="Log out" onClick={handleLogout} className="rounded-lg p-2 text-text-secondary hover:bg-error-50 hover:text-error"><LogOut className="h-4 w-4"/></button></div></div>
+    </aside>
+    <div className="min-w-0 lg:ml-[248px]">
+      <header className="sticky top-0 z-20 border-b border-border bg-white/95">
+        <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-2"><Link href="/dashboard" className="inline-flex min-w-0 max-w-[175px] items-center lg:hidden"><Logo size={30} logoUrl={business?.logoUrl} wordmarkText={business?.name}/></Link><div className="hidden min-w-0 items-center gap-2 text-sm lg:flex"><span className="text-text-secondary">Workspace</span><ChevronRight className="h-4 w-4 text-slate-400"/><span className="truncate font-semibold">{active?.label||"Overview"}</span></div></div>
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+            {active?.href!=="/dashboard/sales"&&<Link href="/dashboard/sales" className="biz-btn hidden sm:inline-flex"><Plus className="h-4 w-4"/>New sale</Link>}
+            <AlertBell/>
+            <div className="relative" ref={menu}>
+              <button type="button" onClick={()=>setUserMenuOpen(v=>!v)} aria-label="Account menu" aria-expanded={userMenuOpen} className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-xs font-bold text-violet-dark">{initials}</span><ChevronDown className="hidden h-4 w-4 text-text-secondary sm:block"/></button>
+              {userMenuOpen&&<div className="absolute right-0 top-12 z-40 w-64 overflow-hidden rounded-2xl border border-border bg-white p-2 shadow-xl"><div className="border-b border-border px-3 py-3"><p className="truncate text-sm font-semibold">{appUser?.displayName}</p><p className="mt-1 truncate text-xs text-text-secondary">{appUser?.email}</p><span className="mt-2 inline-flex rounded-md bg-violet-50 px-2 py-1 text-xs capitalize text-violet">{appUser?.role}</span></div>{isOwner&&<Link href="/dashboard/settings" onClick={()=>setUserMenuOpen(false)} className="mt-1 flex items-center gap-2 rounded-lg p-3 text-sm hover:bg-slate-50"><SettingsIcon className="h-4 w-4"/>Settings</Link>}<button type="button" onClick={handleLogout} className="mt-1 flex w-full items-center gap-2 rounded-lg p-3 text-left text-sm text-error hover:bg-error-50"><LogOut className="h-4 w-4"/>Log out</button></div>}
             </div>
           </div>
         </div>
       </header>
-
-      <div className="flex">
-        {/* Desktop sidebar */}
-        <aside className="sticky top-16 hidden h-[calc(100dvh-4rem)] w-64 shrink-0 overflow-y-auto border-r border-border bg-white p-4 lg:block"><p className="mb-4 px-3 pt-2 text-[10px] font-semibold uppercase tracking-[0.17em] text-text-secondary">Workspace</p>
-          <nav aria-label="Workspace navigation" className="space-y-1.5">
-            {items.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={isActive(item.href) ? "page" : undefined}
-                className={cn(
-                  "flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
-                  isActive(item.href)
-                    ? "bg-violet-50 font-semibold text-violet shadow-[inset_3px_0_0_var(--color-violet)]"
-                    : "text-text-secondary hover:bg-slate-100 hover:text-text-primary"
-                )}
-              >
-                <item.icon className="h-4.5 w-4.5" />
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-        </aside>
-
-        {/* Page content */}
-        <main className="min-w-0 flex-1 px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:py-8"><div className="mx-auto w-full max-w-[1440px]">{children}</div></main>
-      </div>
-
-      {/* Mobile bottom tab bar */}
-      <nav aria-label="Mobile workspace navigation" className="bizstock-mobile-nav fixed inset-x-0 bottom-0 z-20 border-t border-border bg-white shadow-[0_-6px_20px_rgba(15,23,42,0.06)] lg:hidden">
-        <div className="grid" style={{ gridTemplateColumns: `repeat(${mobileMore.length ? MOBILE_TAB_COUNT + 1 : mobileTabs.length}, 1fr)` }}>
-          {mobileTabs.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive(item.href) ? "page" : undefined}
-              className={cn(
-                "flex min-h-16 flex-col items-center justify-center gap-1 px-1 py-2 text-center text-[10px] font-semibold",
-                isActive(item.href) ? "bg-violet-50 text-violet" : "text-text-secondary"
-              )}
-            >
-              <item.icon className="h-5 w-5" />
-              {item.label}
-            </Link>
-          ))}
-          {mobileMore.length > 0 && (
-            <button
-              onClick={() => setMoreOpen(true)}
-              aria-expanded={moreOpen} className="flex min-h-16 flex-col items-center justify-center gap-1 py-2 text-[10px] font-semibold text-text-secondary"
-            >
-              <MoreHorizontal className="h-5 w-5" />
-              More
-            </button>
-          )}
-        </div>
-      </nav>
-
-      <Modal open={moreOpen} onClose={() => setMoreOpen(false)} title="More">
-        <div className="space-y-1">
-          {mobileMore.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={() => setMoreOpen(false)}
-              className={cn(
-                "flex h-12 items-center gap-3 rounded-lg px-3 text-sm font-medium",
-                isActive(item.href) ? "bg-violet-50 text-violet" : "text-text-primary hover:bg-slate-100"
-              )}
-            >
-              <item.icon className="h-5 w-5" />
-              {item.label}
-            </Link>
-          ))}
-        </div>
-      </Modal>
+      <main id="workspace-content" className="mx-auto min-w-0 max-w-[1600px] px-4 py-6 pb-28 sm:px-6 lg:px-8 lg:py-9">{children}</main>
     </div>
-  );
+    <nav aria-label="Mobile navigation" className="bizstock-mobile-nav fixed inset-x-0 bottom-0 z-30 border-t border-border bg-white shadow-[0_-4px_24px_rgba(25,25,55,.06)] lg:hidden"><div className="grid" style={{gridTemplateColumns:"repeat("+(mobileTabs.length+(mobileMore.length?1:0))+",minmax(0,1fr))"}}>{mobileTabs.map(i=><Link key={i.href} href={i.href} aria-current={active?.href===i.href?"page":undefined} className={cn("flex min-h-16 flex-col items-center justify-center gap-1 px-1 text-center text-[10px] font-medium",active?.href===i.href?"text-violet":"text-text-secondary")}><span className={cn("grid h-8 w-12 place-items-center rounded-xl",active?.href===i.href&&"bg-violet-50")}><i.icon className="h-5 w-5"/></span>{i.label}</Link>)}{mobileMore.length>0&&<button type="button" aria-expanded={moreOpen} onClick={()=>setMoreOpen(true)} className={cn("flex min-h-16 flex-col items-center justify-center gap-1 text-[10px] font-medium",mobileMore.some(i=>i.href===active?.href)?"text-violet":"text-text-secondary")}><MoreHorizontal className="h-5 w-5"/>More</button>}</div></nav>
+    <Modal open={moreOpen} onClose={()=>setMoreOpen(false)} title="Workspace menu"><div className="space-y-1">{mobileMore.map(i=><Link key={i.href} href={i.href} onClick={()=>setMoreOpen(false)} aria-current={active?.href===i.href?"page":undefined} className={cn("flex min-h-12 items-center gap-3 rounded-xl px-3 text-sm",active?.href===i.href?"bg-violet-50 text-violet":"hover:bg-slate-50")}><i.icon className="h-5 w-5"/>{i.label}</Link>)}</div></Modal>
+  </div>;
 }

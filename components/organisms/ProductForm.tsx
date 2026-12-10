@@ -126,7 +126,7 @@ export function ProductForm({ product }: ProductFormProps) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="max-w-2xl space-y-6 rounded-2xl border border-border bg-white p-5 shadow-sm sm:p-7"><div className="border-b border-border pb-4"><p className="text-xs font-semibold uppercase tracking-wider text-violet">Product catalogue</p><h2 className="mt-2 text-lg font-semibold">{isEdit ? "Product details" : "New product"}</h2><p className="mt-1 text-sm text-text-secondary">{isEdit ? "Edit catalogue information. Record stock changes separately." : "Enter the product information and opening quantity."}</p></div>
+    <form onSubmit={handleSubmit} className="biz-surface min-w-0 space-y-6 p-5 sm:p-7"><div className="border-b border-border pb-4"><p className="text-xs font-semibold uppercase tracking-wider text-violet">Product catalogue</p><h2 className="mt-2 text-lg font-semibold">{isEdit ? "Product details" : "New product"}</h2><p className="mt-1 text-sm text-text-secondary">{isEdit ? "Edit catalogue information. Record stock changes separately." : "Enter the product information and opening quantity."}</p></div>
       <div>
         <label className="mb-1.5 block text-sm font-medium text-text-primary">Product photo (optional)</label>
         <div className="flex items-center gap-4">

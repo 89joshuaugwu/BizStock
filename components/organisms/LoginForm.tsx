@@ -3,6 +3,7 @@
 import { Suspense, useState, type FormEvent } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import toast from "react-hot-toast";
+import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/Input";
 import { Button } from "@/components/ui/Button";
 import { loginWithEmail } from "@/lib/auth";
@@ -26,9 +27,13 @@ function LoginFormFields() {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
+  const [error,setError]=useState("");
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if(loading)return;
+    setError("");
     setLoading(true);
     try {
       await loginWithEmail(email, password);
@@ -36,7 +41,7 @@ function LoginFormFields() {
       const next = searchParams.get("next");
       router.push(next && (next === "/dashboard" || next.startsWith("/dashboard/")) && !next.includes("\\") ? next : "/dashboard");
     } catch (err) {
-      toast.error(friendlyError(err));
+      setError(friendlyError(err));
     } finally {
       setLoading(false);
     }
@@ -54,16 +59,17 @@ function LoginFormFields() {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
       />
-      <Input
+      <div className="relative"><Input
         label="Password"
         name="password"
         autoComplete="current-password"
-        type="password"
+        type={visible?"text":"password"}
+        className="pr-12"
         placeholder="Your password"
         required
         value={password}
         onChange={(e) => setPassword(e.target.value)}
-      />
+      /><button type="button" aria-label={visible?"Hide password":"Show password"} aria-pressed={visible} onClick={()=>setVisible(v=>!v)} className="absolute bottom-1 right-1 grid h-10 w-10 place-items-center rounded-lg text-text-secondary hover:bg-slate-100">{visible?<EyeOff className="h-4 w-4"/>:<Eye className="h-4 w-4"/>}</button></div>{error&&<p role="alert" className="rounded-xl border border-error/15 bg-error-50 p-3 text-sm text-error">{error}</p>}
       <Button type="submit" fullWidth size="lg" loading={loading}>
         Log in
       </Button>

@@ -1,5 +1,6 @@
 "use client";
 
+import { ProductThumbnail } from "@/components/ui/ProductThumbnail";
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, CheckCircle2, ShoppingCart, Plus } from "lucide-react";
@@ -14,15 +15,16 @@ import { getStockStatus, type Product } from "@/types/product";
 export function SalesScreen({ products, loading }: { products: Product[]; loading: boolean }) {
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartLine[]>([]);
+  const [category,setCategory]=useState("");
+  const [visibleCount,setVisibleCount]=useState(24);
+  const categories=Array.from(new Set(products.filter(p=>p.stock>0).map(p=>p.category).filter(Boolean))).sort();
   const [checkingOut, setCheckingOut] = useState(false);
   const [lastSaleTotal, setLastSaleTotal] = useState<number | null>(null);
 
   const filteredProducts = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return products
-      .filter((p) => p.stock > 0 && (p.name.toLowerCase().includes(term) || p.sku.toLowerCase().includes(term)))
-      .slice(0, 24);
-  }, [products, search]);
+    return products.filter(p=>p.stock>0&&(!category||p.category===category)&&(p.name.toLowerCase().includes(term)||p.sku.toLowerCase().includes(term)));
+  }, [products, search,category]);
 
   function addToCart(product: Product) {
     if (checkingOut) return;
@@ -97,43 +99,45 @@ export function SalesScreen({ products, loading }: { products: Product[]; loadin
   }
 
   return (
-    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_400px]">
-      <div className="min-w-0 rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-6"><div className="mb-4"><p className="text-xs font-semibold uppercase tracking-widest text-violet">Step 1 · Products</p><h2 className="mt-1 text-lg font-bold">Add items to sale</h2><p className="mt-1 text-sm text-text-secondary">Browse the first 24 available items or search by name or SKU.</p></div>
+    <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_350px] 2xl:grid-cols-[minmax(0,1fr)_410px]">
+      <div className="min-w-0 rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-6"><div className="mb-4"><p className="text-xs font-semibold uppercase tracking-widest text-violet">Step 1 · Products</p><h2 className="mt-1 text-lg font-bold">Add items to sale</h2><p className="mt-1 text-sm text-text-secondary">Find an available product by name, SKU or category.</p></div>
         <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-secondary" />
           <Input
             placeholder="Search product by name or SKU to add to cart"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
+            onChange={(e) => {setSearch(e.target.value);setVisibleCount(24);}}
             className="pl-9"
             aria-label="Search available products" disabled={loading || checkingOut}
           />
         </div>
 
+        <div className="mt-4 flex max-w-full flex-wrap gap-2"><button type="button" aria-pressed={!category} onClick={()=>{setCategory("");setVisibleCount(24);}} className={"rounded-lg border border-border px-3 py-2 text-xs font-semibold "+(!category?"bg-violet-50 text-violet":"bg-white text-text-secondary")}>All products</button>{categories.map(c=><button type="button" key={c} aria-pressed={category===c} onClick={()=>{setCategory(c);setVisibleCount(24);}} className={"rounded-lg border border-border px-3 py-2 text-xs font-semibold "+(category===c?"bg-violet-50 text-violet":"bg-white text-text-secondary")}>{c}</button>)}</div><p className="mt-4 text-xs font-medium text-text-secondary">{filteredProducts.length} available products</p>
         {filteredProducts.length > 0 && (
-          <div className="mt-4 grid gap-2 sm:grid-cols-2">
-            {filteredProducts.map((product) => {
+          <div className="mt-3 grid grid-cols-2 gap-2 sm:gap-3 2xl:grid-cols-3">
+            {filteredProducts.slice(0,visibleCount).map((product) => {
               const status = getStockStatus(product);
               return (
                 <button
                   key={product.id}
                   onClick={() => addToCart(product)}
-                  disabled={checkingOut} className="group flex min-w-0 w-full items-center justify-between gap-3 rounded-xl border border-border bg-white px-3 py-4 text-left transition hover:border-violet/50 hover:bg-violet-50 disabled:opacity-50"
+                  disabled={checkingOut || (cart.find(l=>l.productId===product.id)?.qty??0)>=product.stock} className="group flex min-w-0 flex-col items-stretch gap-3 rounded-2xl border border-border bg-white p-3 text-left transition hover:border-violet/50 hover:shadow-sm disabled:opacity-50 sm:p-4"
                 >
-                  <div className="min-w-0">
+                  <ProductThumbnail product={product} className="h-24 w-full rounded-xl sm:h-28"/><div className="min-w-0 flex-1">
                     <p className="break-words text-sm font-semibold text-text-primary">{product.name}</p>
                     <p className="text-xs text-text-secondary">
                       {product.sku} · {product.stock} in stock
                       {status === "low-stock" && " · Low"}
                     </p>
                   </div>
-                  <div className="flex shrink-0 flex-col items-end gap-2"><p className="text-xs tabular-nums font-semibold text-text-primary">{formatNaira(product.sellingPrice)}</p><span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-50 text-violet"><Plus className="h-4 w-4"/></span></div>
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2"><p className="break-words text-sm tabular-nums font-semibold text-text-primary">{formatNaira(product.sellingPrice)}</p><span className="flex h-8 min-w-8 items-center justify-center gap-1 rounded-lg bg-violet-50 px-2 text-xs font-semibold text-violet">{cart.find(l=>l.productId===product.id)?.qty??0}<Plus className="h-4 w-4"/></span></div>
                 </button>
               );
             })}
           </div>
         )}
 
+        {visibleCount<filteredProducts.length&&<Button variant="secondary" fullWidth className="mt-4" onClick={()=>setVisibleCount(n=>n+24)}>Show more products</Button>}
         {search && filteredProducts.length === 0 && (
           <p className="mt-3 text-sm text-text-secondary">No in-stock products match &ldquo;{search}&rdquo;.</p>
         )}
@@ -141,8 +145,9 @@ export function SalesScreen({ products, loading }: { products: Product[]; loadin
         {!search && filteredProducts.length===0 && <p className="py-6 text-sm text-text-secondary">{loading?"Loading products…":"There are no in-stock products to sell."}</p>}
       </div>
 
-      {/* Inline mobile cart avoids covering product search and bottom navigation. */}
-      <div className="min-w-0 rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-6 xl:sticky xl:top-24">
+      {cart.length>0&&<a href="#current-cart" className="biz-btn fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-4 z-20 shadow-lg xl:hidden"><ShoppingCart className="h-4 w-4"/>Cart · {cart.reduce((n,l)=>n+l.qty,0)} units</a>}
+      {/* The inline cart keeps checkout controls reachable without obscuring the catalogue. */}
+      <div id="current-cart" className="biz-surface min-w-0 scroll-mt-20 p-4 sm:p-5 xl:sticky xl:top-24">
         <div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-widest text-violet">Step 2 · Checkout</p><h2 className="mt-1 text-lg font-bold">Current cart</h2></div><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet"><ShoppingCart className="h-5 w-5"/></div></div>
 
         {cart.length === 0 ? (
@@ -155,7 +160,7 @@ export function SalesScreen({ products, loading }: { products: Product[]; loadin
           </fieldset>
         )}
 
-        <div className="mt-3 flex items-center justify-between border-t border-border pt-3">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 p-4">
           <div><span className="text-sm font-medium text-text-primary">Estimated total</span><p className="text-xs text-text-secondary">{cart.reduce((sum,l)=>sum+l.qty,0)} units · final price checked at checkout</p></div>
           <motion.span
             key={cartTotal}

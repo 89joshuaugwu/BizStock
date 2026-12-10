@@ -1,9 +1,11 @@
 "use client";
 
+import { PageHeading,GuidePanel } from "@/components/ui/WorkspaceUI";
+import { Logo } from "@/components/ui/Logo";
 import { useState, type ChangeEvent, type FormEvent } from "react";
 import toast from "react-hot-toast";
 import { updatePassword } from "firebase/auth";
-import { ImagePlus, Loader2, X } from "lucide-react";
+import { ImagePlus, Loader2, X, Building2, ShieldCheck, Package } from "lucide-react";
 import { OwnerOnlyGuard } from "@/components/shells/OwnerOnlyGuard";
 import { Card, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -64,7 +66,7 @@ function SettingsContent() {
       toast.error("Business name is required.");
       return;
     }
-    if (!Number.isFinite(thresholdNum) || thresholdNum < 0) {
+    if (!Number.isSafeInteger(thresholdNum) || thresholdNum < 0) {
       toast.error("Enter a valid default reorder threshold.");
       return;
     }
@@ -148,15 +150,11 @@ function SettingsContent() {
 
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">Settings</h1>
-        <p className="mt-1 text-sm text-text-secondary">Manage your business info, branding, and account.</p>
-      </div>
-
-      <div className="max-w-lg space-y-6">
+      <PageHeading eyebrow="Management · Preferences" title="Workspace settings" description="Manage your business profile, brand appearance and account security."/>
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_320px]"><div className="space-y-5">
         <Card>
           <CardHeader>
-            <CardTitle>Business info</CardTitle>
+            <div className="flex items-start gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-violet-50 text-violet"><Building2 className="h-5 w-5"/></span><div><CardTitle>Business profile</CardTitle><p className="mt-1 text-xs text-text-secondary">Name and default inventory preferences</p></div></div>
           </CardHeader>
           <form onSubmit={handleBusinessSubmit} className="space-y-4">
             <Input label="Business name" required value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
@@ -177,7 +175,7 @@ function SettingsContent() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Branding</CardTitle>
+            <div className="flex items-start gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-violet-50 text-violet"><ImagePlus className="h-5 w-5"/></span><div><CardTitle>Brand appearance</CardTitle><p className="mt-1 text-xs text-text-secondary">Personalise the workspace for your team</p></div></div>
           </CardHeader>
           <form onSubmit={handleBrandingSubmit} className="space-y-4">
             <div>
@@ -246,11 +244,12 @@ function SettingsContent() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Change password</CardTitle>
+            <div className="flex items-start gap-3"><span className="grid h-10 w-10 place-items-center rounded-xl bg-violet-50 text-violet"><ShieldCheck className="h-5 w-5"/></span><div><CardTitle>Account security</CardTitle><p className="mt-1 text-xs text-text-secondary">Update your sign-in password</p></div></div>
           </CardHeader>
           <form onSubmit={handlePasswordSubmit} className="space-y-4">
             <Input
               label="New password"
+              autoComplete="new-password"
               type="password"
               minLength={6}
               required
@@ -259,6 +258,7 @@ function SettingsContent() {
             />
             <Input
               label="Confirm new password"
+              autoComplete="new-password"
               type="password"
               minLength={6}
               required
@@ -270,7 +270,7 @@ function SettingsContent() {
             </Button>
           </form>
         </Card>
-      </div>
+      </div><div className="space-y-5 xl:sticky xl:top-24"><Card><p className="biz-kicker">Live brand preview</p><div className="mt-5 rounded-xl border border-border p-4"><Logo size={34} wordmarkText={businessName||"Your business"} logoUrl={logoUrl}/><div className="mt-4 rounded-xl bg-slate-50 p-3"><p className="text-xs text-text-secondary">Inventory</p><p className="mt-2 text-lg font-semibold">Your workspace</p><div className="mt-3 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-white" style={{backgroundColor:isValidHexColor(brandColor)?brandColor:DEFAULT_BRAND_COLOR}}><Package className="h-4 w-4"/>Brand accent</div></div></div><p className="mt-3 text-xs leading-relaxed text-text-secondary">Preview only. Save branding to apply it across your business workspace.</p></Card><GuidePanel label="Workspace preferences" title="Keep your account up to date." description="Your business settings apply to your own workspace. Team access can be managed from the staff page."/></div></div>
     </div>
   );
 }

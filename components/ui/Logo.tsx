@@ -19,7 +19,7 @@ interface LogoProps {
  * back to this default mark whenever a business hasn't set its own logo. */
 export function Logo({ size = 32, showWordmark = true, className, logoUrl, wordmarkText }: LogoProps) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
+    <span className={cn("inline-flex min-w-0 items-center gap-2", className)}>
       {logoUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -28,7 +28,7 @@ export function Logo({ size = 32, showWordmark = true, className, logoUrl, wordm
           width={size}
           height={size}
           style={{ width: size, height: size }}
-          className="rounded object-contain"
+          className="shrink-0 rounded object-contain"
         />
       ) : (
         <svg

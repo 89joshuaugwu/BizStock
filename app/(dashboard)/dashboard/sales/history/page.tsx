@@ -1,91 +1,22 @@
 "use client";
-
-import { useEffect, useState } from "react";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { useEffect,useMemo,useState } from "react";
+import Link from "next/link";
+import { ChevronDown,Receipt,Search,ShoppingCart,Wallet,Package } from "lucide-react";
 import { format } from "date-fns";
+import { PageHeading,Metric,EmptyState } from "@/components/ui/WorkspaceUI";
+import { Input } from "@/components/ui/Input";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { onSalesSnapshot } from "@/lib/sales";
-import { formatNaira } from "@/lib/format";
+import { formatNaira,formatNumber } from "@/lib/format";
 import type { Sale } from "@/types/sale";
-
-export default function SalesHistoryPage() {
-  const { businessId } = useAuth();
-  const [sales, setSales] = useState<Sale[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [expanded, setExpanded] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!businessId) return;
-    const unsub = onSalesSnapshot(businessId, 100, (data) => {
-      setSales(data);
-      setLoading(false);
-    });
-    return () => unsub();
-  }, [businessId]);
-
-  return (
-    <div>
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-text-primary">Sales History</h1>
-        <p className="mt-1 text-sm text-text-secondary">Most recent 100 sales. Tap a row to see line items.</p>
-      </div>
-
-      {loading ? (
-        <div className="space-y-2">
-          {[...Array(6)].map((_, i) => (
-            <div key={i} className="h-16 w-full animate-pulse rounded-lg bg-slate-200/60" />
-          ))}
-        </div>
-      ) : sales.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border py-16 text-center">
-          <p className="font-medium text-text-primary">No sales recorded yet</p>
-          <p className="mt-1 text-sm text-text-secondary">Sales you complete will show up here.</p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {sales.map((sale) => {
-            const isOpen = expanded === sale.id;
-            const date = sale.createdAt?.toDate ? sale.createdAt.toDate() : null;
-            return (
-              <div key={sale.id} className="overflow-hidden rounded-xl border border-border bg-white">
-                <button
-                  onClick={() => setExpanded(isOpen ? null : sale.id)}
-                  className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-slate-50"
-                >
-                  <div>
-                    <p className="text-sm font-medium text-text-primary">
-                      {date ? format(date, "d MMM yyyy, h:mm a") : "—"}
-                    </p>
-                    <p className="text-xs text-text-secondary">
-                      {sale.items.length} item{sale.items.length !== 1 ? "s" : ""} · Sold by {sale.soldByName}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <span className="tabular-nums font-semibold text-text-primary">{formatNaira(sale.total)}</span>
-                    {isOpen ? (
-                      <ChevronUp className="h-4 w-4 text-text-secondary" />
-                    ) : (
-                      <ChevronDown className="h-4 w-4 text-text-secondary" />
-                    )}
-                  </div>
-                </button>
-                {isOpen && (
-                  <div className="border-t border-border bg-slate-50/60 px-4 py-2">
-                    {sale.items.map((item, i) => (
-                      <div key={i} className="flex items-center justify-between py-1.5 text-sm">
-                        <span className="text-text-primary">
-                          {item.name} <span className="text-text-secondary">× {item.qty}</span>
-                        </span>
-                        <span className="tabular-nums text-text-secondary">{formatNaira(item.lineTotal)}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
-  );
+export default function SalesHistoryPage(){
+  const {businessId}=useAuth();
+  const [sales,setSales]=useState<Sale[]>([]),[loading,setLoading]=useState(true),[expanded,setExpanded]=useState<string|null>(null),[search,setSearch]=useState("");
+  useEffect(()=>{if(!businessId)return;return onSalesSnapshot(businessId,100,data=>{setSales(data);setLoading(false);});},[businessId]);
+  const filtered=useMemo(()=>{const q=search.trim().toLowerCase();return sales.filter(s=>[s.id,s.soldByName,...s.items.map(i=>i.name)].some(v=>String(v??"").toLowerCase().includes(q)));},[sales,search]);
+  return <div><PageHeading eyebrow="Transactions · Sales register" title="Sales history" description="Review the latest 100 completed transactions. Open a sale to inspect its product lines." action={<Link href="/dashboard/sales" className="biz-btn"><ShoppingCart className="h-4 w-4"/>New sale</Link>}/>
+    <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3"><Metric label="Matching sales" value={loading?"—":formatNumber(filtered.length)} icon={<Receipt className="h-4 w-4"/>}/><Metric label="Matching revenue" value={loading?"—":formatNaira(filtered.reduce((n,s)=>n+s.total,0))} icon={<Wallet className="h-4 w-4"/>} tone="success"/><Metric label="Units sold" value={loading?"—":formatNumber(filtered.reduce((n,s)=>n+s.items.reduce((x,i)=>x+i.qty,0),0))} icon={<Package className="h-4 w-4"/>}/></div>
+    <section className="biz-surface overflow-hidden"><div className="flex flex-wrap items-center justify-between gap-4 border-b border-border p-4 sm:p-6"><div><h2 className="text-base font-semibold">Completed transactions</h2><p className="mt-1 text-xs text-text-secondary">{filtered.length} matching records · latest 100 loaded</p></div><div className="relative w-full sm:w-72"><Search className="pointer-events-none absolute left-3 top-4 h-4 w-4 text-text-secondary"/><Input aria-label="Search sales" placeholder="Search product, staff or receipt ID" value={search} onChange={e=>setSearch(e.target.value)} className="pl-9"/></div></div>
+    {loading?<div role="status" className="space-y-3 p-5">{[0,1,2,3].map(i=><div key={i} className="h-16 animate-pulse rounded-xl bg-slate-100"/>)}</div>:filtered.length===0?<EmptyState title={sales.length?"No matching sales":"No sales recorded yet"} description={sales.length?"Try another search term.":"Completed sales appear here automatically."} action={!sales.length?<Link href="/dashboard/sales" className="biz-btn">Record your first sale</Link>:undefined}/>:<div className="divide-y divide-border">{filtered.map(sale=>{const isOpen=expanded===sale.id;const date=sale.createdAt?.toDate?.();return <article key={sale.id}><button type="button" aria-expanded={isOpen} onClick={()=>setExpanded(isOpen?null:sale.id)} className="flex w-full min-w-0 items-center gap-3 p-4 text-left hover:bg-slate-50 sm:gap-4 sm:px-6 sm:py-5"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-violet-50 text-violet"><Receipt className="h-5 w-5"/></span><div className="min-w-0 flex-1"><p className="font-semibold">Sale #{sale.id.slice(-8).toUpperCase()}</p><p className="mt-1 text-xs leading-relaxed text-text-secondary">{date?format(date,"d MMM yyyy · h:mm a"):"Pending time"}</p><p className="mt-1 truncate text-xs text-text-secondary">{sale.items.length} product lines · {sale.soldByName}</p></div><div className="shrink-0 text-right"><span className="block text-sm font-semibold tabular-nums sm:text-base">{formatNaira(sale.total)}</span><span className="mt-1 inline-flex rounded-md bg-success-50 px-2 py-1 text-[10px] font-semibold text-success">Completed</span></div><ChevronDown className={"h-4 w-4 shrink-0 text-text-secondary transition-transform "+(isOpen?"rotate-180":"")}/></button>{isOpen&&<div className="border-t border-border bg-slate-50/70 px-4 py-4 sm:px-6"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-text-secondary">Items sold</p><div className="divide-y divide-border">{sale.items.map((item,i)=><div key={i} className="flex items-center justify-between gap-3 py-3 text-sm"><div className="min-w-0"><p className="break-words font-medium">{item.name}</p><p className="mt-1 text-xs text-text-secondary">{item.qty} × {formatNaira(item.unitPrice)}</p></div><span className="shrink-0 font-semibold tabular-nums">{formatNaira(item.lineTotal)}</span></div>)}</div></div>}</article>;})}</div>}
+    </section></div>;
 }

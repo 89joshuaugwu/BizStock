@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { PageHeading, Metric, EmptyState } from "@/components/ui/WorkspaceUI";
+import { Search } from "lucide-react";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -45,6 +48,8 @@ export function AdminDashboard() {
   const router = useRouter();
   const [businesses, setBusinesses] = useState<BusinessListItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [search,setSearch]=useState("");
+  const filtered=businesses.filter(b=>[b.name,b.ownerName,b.ownerEmail].some(v=>String(v??"").toLowerCase().includes(search.trim().toLowerCase())));
   const [createOpen, setCreateOpen] = useState(false);
   const [editing, setEditing] = useState<BusinessListItem | null>(null);
   const [deleting, setDeleting] = useState<BusinessListItem | null>(null);
@@ -86,8 +91,8 @@ export function AdminDashboard() {
   return (
     <div>
       <header className="sticky top-0 z-10 border-b border-border bg-white/95 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Logo size={28} />
+        <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-2 px-4 sm:px-8">
+          <Link href="/" className="flex items-center gap-3"><Logo size={32}/><span className="hidden rounded-md bg-violet-50 px-2 py-1 text-[11px] font-semibold text-violet sm:inline-flex">Admin</span></Link>
           <div className="flex items-center gap-3">
             <span className="hidden items-center gap-1.5 text-sm text-text-secondary sm:flex">
               <ShieldCheck className="h-4 w-4" /> Platform admin
@@ -99,36 +104,22 @@ export function AdminDashboard() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <ContactNumberCard />
-
-        <div className="mb-4 mt-8 flex items-center justify-between">
-          <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-violet">Platform workspace</p><h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">Businesses</h1>
-            <p className="mt-0.5 text-sm text-text-secondary">
-              {businesses.length} business{businesses.length !== 1 ? "es" : ""}
-            </p>
-          </div>
-          <Button onClick={() => setCreateOpen(true)}>
-            <Plus className="h-4 w-4" /> Create business
-          </Button>
-        </div>
-
+      <main className="mx-auto max-w-7xl px-4 py-7 sm:px-8 sm:py-10">
+        <PageHeading eyebrow="Platform administration" title="Business management" description="Manage business workspaces, owner access and platform contact settings." action={<Button onClick={()=>setCreateOpen(true)}><Plus className="h-4 w-4"/>Create business</Button>}/>
+        <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3"><Metric label="Businesses" value={loading?"—":businesses.length} icon={<Building2 className="h-4 w-4"/>}/><Metric label="Active owners" value={loading?"—":businesses.filter(b=>b.ownerActive).length} tone="success" icon={<ShieldCheck className="h-4 w-4"/>}/><Metric label="Staff accounts" value={loading?"—":businesses.reduce((n,b)=>n+b.staffCount,0)} icon={<Users className="h-4 w-4"/>}/></div>
+        <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]"><section className="min-w-0"><div className="biz-surface mb-4 flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5"><div><h2 className="font-semibold">Business directory</h2><p className="mt-1 text-xs text-text-secondary">{filtered.length} matching businesses</p></div><div className="relative w-full sm:w-64"><Search className="pointer-events-none absolute left-3 top-4 h-4 w-4 text-text-secondary"/><Input aria-label="Search businesses" placeholder="Search business or owner" className="pl-9" value={search} onChange={e=>setSearch(e.target.value)}/></div></div>
         {loading ? (
           <FullPageSpinner />
-        ) : businesses.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-border py-16 text-center">
-            <Building2 className="mx-auto h-8 w-8 text-text-secondary" />
-            <p className="mt-3 font-medium text-text-primary">No businesses yet</p>
-            <p className="mt-1 text-sm text-text-secondary">Create the first one to get started.</p>
-          </div>
+        ) : filtered.length === 0 ? (
+          <div className="biz-surface"><EmptyState title={businesses.length?"No matching businesses":"No businesses yet"} description={businesses.length?"Try another search term.":"Create the first business workspace to get started."} action={!businesses.length?<Button onClick={()=>setCreateOpen(true)}>Create business</Button>:undefined}/></div>
         ) : (
           <div className="space-y-3">
-            {businesses.map((b) => (
+            {filtered.map((b) => (
               <BusinessCard key={b.id} business={b} onEdit={() => setEditing(b)} onDelete={() => setDeleting(b)} />
             ))}
           </div>
         )}
+        </section><aside className="space-y-5 xl:sticky xl:top-24"><ContactNumberCard/><div className="biz-surface p-5"><p className="biz-kicker">Access reminder</p><p className="mt-3 text-sm leading-relaxed text-text-secondary">Platform administrators manage business provisioning. Individual owners and staff use their separate business login.</p></div></aside></div>
       </main>
 
       <CreateBusinessModal
@@ -175,8 +166,8 @@ function BusinessCard({
   onDelete: () => void;
 }) {
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-4">
-      <div className="flex items-center gap-3">
+    <Card className="flex min-w-0 flex-col gap-4">
+      <div className="flex min-w-0 items-center gap-3">
         <div
           className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border"
           style={{ backgroundColor: business.brandColor ?? "#F5F3FF" }}
@@ -188,16 +179,16 @@ function BusinessCard({
             <Building2 className="h-5 w-5" style={{ color: business.brandColor ? "#fff" : "#7C3AED" }} />
           )}
         </div>
-        <div>
-          <p className="font-semibold text-text-primary">{business.name}</p>
-          <p className="text-sm text-text-secondary">
+        <div className="min-w-0">
+          <p className="break-words font-semibold text-text-primary">{business.name}</p>
+          <p className="mt-1 break-words text-xs text-text-secondary">
             {business.ownerName} · {business.ownerEmail}
           </p>
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
-        <span className="hidden items-center gap-1 text-sm text-text-secondary sm:flex">
+      <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+        <span className="flex items-center gap-1 text-xs text-text-secondary">
           <Users className="h-3.5 w-3.5" /> {business.staffCount} staff
         </span>
         <span
@@ -254,7 +245,7 @@ function ContactNumberCard() {
     <Card>
       <div className="mb-4 flex items-center gap-2">
         <Phone className="h-4 w-4 text-violet" />
-        <h2 className="font-bold text-text-primary">Contact number</h2>
+        <h2 className="font-semibold text-text-primary">Platform contact</h2>
       </div>
       <p className="mb-4 text-sm text-text-secondary">
         Shown as the &ldquo;Get started&rdquo; / &ldquo;Get in touch&rdquo; WhatsApp link on the public landing and
@@ -263,7 +254,7 @@ function ContactNumberCard() {
       {!config ? (
         <div className="h-24 animate-pulse rounded-lg bg-slate-100" />
       ) : (
-        <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
+        <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             label="WhatsApp number"
             value={number}
@@ -272,8 +263,8 @@ function ContactNumberCard() {
             hint="Digits only, international format, no + or spaces."
           />
           <Input label="Pre-filled message" value={message} onChange={(e) => setMessage(e.target.value)} />
-          <div className="sm:col-span-2">
-            <Button type="submit" loading={saving}>
+          <div>
+            <Button type="submit" fullWidth loading={saving}>
               Save
             </Button>
           </div>
