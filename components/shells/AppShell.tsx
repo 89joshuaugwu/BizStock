@@ -48,7 +48,7 @@ export function AppShell({children}:{children:ReactNode}){
         <div className="mx-auto flex h-16 max-w-[1600px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2"><Link href="/dashboard" className="inline-flex min-w-0 max-w-[175px] items-center lg:hidden"><Logo size={30} logoUrl={business?.logoUrl} wordmarkText={business?.name}/></Link><div className="hidden min-w-0 items-center gap-2 text-sm lg:flex"><span className="text-text-secondary">Workspace</span><ChevronRight className="h-4 w-4 text-slate-400"/><span className="truncate font-semibold">{active?.label||"Overview"}</span></div></div>
           <div className="flex shrink-0 items-center gap-1 sm:gap-3">
-            {active?.href!=="/dashboard/sales"&&<Link href="/dashboard/sales" className="biz-btn hidden sm:inline-flex"><Plus className="h-4 w-4"/>New sale</Link>}
+            {active?.href!=="/dashboard/sales"&&<div className="hidden sm:block"><Link href="/dashboard/sales" className="biz-btn"><Plus className="h-4 w-4"/>New sale</Link></div>}
             <AlertBell/>
             <div className="relative" ref={menu}>
               <button type="button" onClick={()=>setUserMenuOpen(v=>!v)} aria-label="Account menu" aria-expanded={userMenuOpen} className="flex items-center gap-2 rounded-xl p-1.5 hover:bg-slate-50"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-violet-100 text-xs font-bold text-violet-dark">{initials}</span><ChevronDown className="hidden h-4 w-4 text-text-secondary sm:block"/></button>

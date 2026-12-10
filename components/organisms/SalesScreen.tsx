@@ -145,7 +145,7 @@ export function SalesScreen({ products, loading }: { products: Product[]; loadin
         {!search && filteredProducts.length===0 && <p className="py-6 text-sm text-text-secondary">{loading?"Loading products…":"There are no in-stock products to sell."}</p>}
       </div>
 
-      {cart.length>0&&<a href="#current-cart" className="biz-btn fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-4 z-20 shadow-lg xl:hidden"><ShoppingCart className="h-4 w-4"/>Cart · {cart.reduce((n,l)=>n+l.qty,0)} units</a>}
+      {cart.length>0&&<div className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] right-4 z-20 xl:hidden"><a href="#current-cart" className="biz-btn shadow-lg"><ShoppingCart className="h-4 w-4"/>Cart · {cart.reduce((n,l)=>n+l.qty,0)} units</a></div>}
       {/* The inline cart keeps checkout controls reachable without obscuring the catalogue. */}
       <div id="current-cart" className="biz-surface min-w-0 scroll-mt-20 p-4 sm:p-5 xl:sticky xl:top-24">
         <div className="mb-4 flex items-center justify-between"><div><p className="text-xs font-semibold uppercase tracking-widest text-violet">Step 2 · Checkout</p><h2 className="mt-1 text-lg font-bold">Current cart</h2></div><div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-50 text-violet"><ShoppingCart className="h-5 w-5"/></div></div>

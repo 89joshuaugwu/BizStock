@@ -95,7 +95,7 @@ export function ProductManagementTable({ products, loading, canEdit }: ProductMa
         <div className="biz-surface"><EmptyState title={products.length?"No matching products":"Your catalogue is empty"} description={products.length?"Change or reset the filters to find your products.":canEdit?"Add your first product to start tracking inventory.":"Ask your business owner to add products."} action={!products.length&&canEdit?<Link href="/dashboard/products/new" className="biz-btn">Add product</Link>:undefined}/></div>
       ) : (
         <>
-          <div className="biz-surface hidden overflow-x-auto xl:block">
+          <div className="hidden overflow-x-auto rounded-[18px] border border-border bg-white xl:block">
             <table className="w-full min-w-[720px] border-collapse text-sm">
               <thead className="bg-slate-50">
                 <tr>

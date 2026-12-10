@@ -16,5 +16,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - name: Check Firebase Admin CommonJS compatibility
+        run: node --no-experimental-require-module -e "require('firebase-admin/auth'); console.log('Firebase Admin auth loaded')"
       - run: npm run test:inventory
       - run: npx tsc --noEmit

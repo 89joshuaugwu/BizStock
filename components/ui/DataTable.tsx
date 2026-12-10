@@ -82,7 +82,7 @@ export function DataTable<T>({
   return (
     <>
       {/* Desktop / tablet table */}
-      <div className="biz-surface hidden overflow-x-auto xl:block">
+      <div className="hidden overflow-x-auto rounded-[18px] border border-border bg-white xl:block">
         <table className="w-full min-w-[640px] border-collapse text-sm">
           <thead className="sticky top-0 z-10 bg-slate-50">
             <tr>
