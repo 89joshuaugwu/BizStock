@@ -21,7 +21,7 @@ export default async function LoginPage() {
       <h1 className="mt-2 text-3xl font-bold tracking-tight">Welcome back</h1>
       <p className="mt-3 text-sm leading-relaxed text-text-secondary">Use your business email and password to access your workspace.</p>
       <LoginForm/>
-      <div className="mt-6 border-t border-border pt-5 text-center text-sm leading-relaxed text-text-secondary">Don&apos;t have an account? <Link href={whatsappLink} target="_blank" rel="noopener noreferrer" className="font-semibold text-violet hover:underline">Get in touch to set up your business.</Link></div><p className="mt-5 text-center text-xs text-text-secondary">Managing the platform? <Link href="/admin/login" className="font-semibold text-violet hover:underline">Platform admin login</Link></p>
+      <div className="mt-6 border-t border-border pt-5 text-center text-sm leading-relaxed text-text-secondary">Don&apos;t have an account? <Link href={whatsappLink} target="_blank" rel="noopener noreferrer" className="font-semibold text-violet hover:underline">Get in touch to set up your business.</Link></div>
     </div>
   </div>;
 }
